@@ -395,7 +395,7 @@ function drawPlate(ctx, G, u, px, topY) {
   const w = u.boss ? 92 : 62;
   const x = px - w / 2, y = topY;
   // name
-  ctx.font = font(u.boss ? 14 : 12.5, 900);
+  ctx.font = font(u.boss ? 15 : 13.5, 700, true);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const label = u.side === 'player' ? u.name : u.title.toUpperCase();
@@ -449,7 +449,7 @@ function drawIntent(ctx, u, px, y, time) {
   const icon = intent.kind === 'attack' || intent.kind === 'slam' ? 'sword'
     : intent.kind === 'move' ? 'boot' : intent.kind === 'stunned' ? 'star' : 'shield';
   drawIcon(ctx, icon, px - 20, y + bounce, 7, col);
-  ctx.font = font(11.5, 900);
+  ctx.font = font(12.5, 700, true);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fff';

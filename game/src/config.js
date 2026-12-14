@@ -34,11 +34,16 @@ export const COLORS = {
   purple: '#b388ff',
 };
 
-export const FONT = '"Trebuchet MS","Segoe UI",Verdana,sans-serif';
-export const FONT_DISPLAY = '"Arial Black","Trebuchet MS",Verdana,sans-serif';
+// Embedded OFL type (see game/fonts/): Barlow for UI/body, Barlow
+// Condensed for display headings, buttons and big numbers. Condensed
+// glyphs run small for their nominal size, so display text is scaled up.
+export const FONT = '"Barlow","Segoe UI",Verdana,sans-serif';
+export const FONT_DISPLAY = '"Barlow Condensed","Barlow","Segoe UI",sans-serif';
 
 export function font(size, weight = 700, display = false) {
-  return `${weight} ${size}px ${display ? FONT_DISPLAY : FONT}`;
+  const px = display ? Math.round(size * 1.22 * 10) / 10 : size;
+  const w = display ? Math.min(weight, 700) : Math.min(weight, 800);
+  return `${w} ${px}px ${display ? FONT_DISPLAY : FONT}`;
 }
 
 export function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }

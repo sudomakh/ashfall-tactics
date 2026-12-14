@@ -72,6 +72,8 @@ Screenshot scenes (deterministic): `?shot=cover`, `?shot=ability`,
 
 - `game/index.html` + `game/src/*.js` — the game (config, maps, units,
   pathfinding, combat, enemy-ai, render-board, render-units, ui, audio, main).
+- `game/fonts/` — Barlow + Barlow Condensed (SIL OFL 1.1, license files
+  included), embedded as small local woff2 subsets; no network requests.
 - `main.ts` — make.fun entry: copies `game/` + `screenshots/` to the output
   dir and writes `dossier.json` via the vendored library in `vendor/`.
 - `serve.ts` — dependency-free static server for local play.

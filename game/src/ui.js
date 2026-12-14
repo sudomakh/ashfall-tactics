@@ -28,8 +28,8 @@ export function addButton(G, id, x, y, w, h, label, opts = {}) {
   ctx.strokeStyle = active || hover && !disabled ? '#ffe1b0' : '#8a5a30';
   ctx.lineWidth = 2;
   ctx.stroke();
-  text(ctx, label, x + w / 2, y + h / 2 + 1, opts.size || 16,
-    disabled ? '#8a7a66' : active ? '#2a1608' : '#fff3e0', 'center', 900);
+  text(ctx, label, x + w / 2, y + h / 2 + 1, (opts.size || 16) + 2,
+    disabled ? '#8a7a66' : active ? '#2a1608' : '#fff3e0', 'center', 700, true);
   if (opts.sub) text(ctx, opts.sub, x + w / 2, y + h - 11, 11, disabled ? '#77685a' : 'rgba(255,243,224,0.85)', 'center', 700);
 }
 
@@ -44,7 +44,7 @@ export function drawTopBar(ctx, G) {
   // turn order chips: heroes first, then enemies, spent units dimmed
   const order = [...G.units].filter(u => u.alive)
     .sort((a, b) => (a.side === b.side ? a.id - b.id : a.side === 'player' ? -1 : 1));
-  text(ctx, G.phase === 'player' ? 'YOUR TURN' : 'ENEMY TURN', 196, 15, 13,
+  text(ctx, G.phase === 'player' ? 'YOUR TURN' : 'ENEMY TURN', 196, 15, 15,
     G.phase === 'player' ? '#7fe7ff' : '#ff8a8e', 'left', 900);
   let cx = 196;
   for (const u of order.slice(0, 11)) {
@@ -68,7 +68,7 @@ export function drawTopBar(ctx, G) {
 
   // mission + campaign progress, right side
   const m = G.mission;
-  text(ctx, `MISSION ${m.id}/8 — ${m.name.toUpperCase()}`, W - 18, 17, 16.5, '#f3e2c2', 'right', 900);
+  text(ctx, `MISSION ${m.id}/8 — ${m.name.toUpperCase()}`, W - 18, 17, 17, '#f3e2c2', 'right', 700, true);
   text(ctx, `Round ${G.round}   ·   ${G.phase === 'player' ? 'Squad phase' : 'Enemy phase'}   ·   ${isMuted() ? 'Sound OFF (M)' : 'Sound on (M)'}`,
     W - 18, 39, 13.5, COLORS.dim, 'right', 700);
   for (let i = 0; i < 8; i++) {
@@ -86,10 +86,10 @@ export function drawPanel(ctx, G) {
   const m = G.mission;
   // objective
   panel(ctx, x, 76, w, 82);
-  text(ctx, 'OBJECTIVE', x + 14, 93, 13, COLORS.emberHot, 'left', 900);
+  text(ctx, 'OBJECTIVE', x + 14, 93, 14, COLORS.emberHot, 'left', 700, true);
   text(ctx, m.place, x + w - 14, 93, 13, COLORS.dim, 'right', 700);
   const lines = wrap(ctx, m.objective, w - 28, 16.5, 800);
-  lines.slice(0, 2).forEach((line, i) => text(ctx, line, x + 14, 116 + i * 21, 16.5, '#fff3e0', 'left', 800));
+  lines.slice(0, 2).forEach((line, i) => text(ctx, line, x + 14, 116 + i * 21, 17, '#fff3e0', 'left', 700));
 
   drawUnitCard(ctx, G, x, 166, w);
   drawActions(ctx, G, x, 316, w);
@@ -118,7 +118,7 @@ function drawUnitCard(ctx, G, x, y, w) {
   ctx.strokeStyle = u.color; ctx.lineWidth = 3.4; ctx.stroke();
   drawIcon(ctx, u.icon, x + 46, y + 48, 17, u.trim);
   const name = u.side === 'player' ? `${u.name} — ${u.title}` : u.title;
-  text(ctx, name, x + 92, y + 26, 21, '#fff3e0', 'left', 900);
+  text(ctx, name, x + 92, y + 26, 22, '#fff3e0', 'left', 700, true);
   text(ctx, u.weapon + (u.armor ? ` · Armor ${u.armor}` : ''), x + 92, y + 49, 14, COLORS.dim, 'left', 700);
   // hp bar
   const bw = w - 92 - 16;
@@ -139,12 +139,12 @@ function drawUnitCard(ctx, G, x, y, w) {
   if (u.stunned > 0) chips.push(['STUNNED', '#ffd166']);
   let chipX = x + 16;
   for (const [label, color] of chips) {
-    ctx.font = '800 13.5px "Trebuchet MS",Verdana,sans-serif';
+    ctx.font = '700 14px "Barlow","Segoe UI",sans-serif';
     const cw = ctx.measureText(label).width + 18;
     roundRect(ctx, chipX, y + 88, cw, 23, 7);
     ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fill();
     ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.stroke();
-    text(ctx, label, chipX + cw / 2, y + 100, 13.5, color, 'center', 800);
+    text(ctx, label, chipX + cw / 2, y + 100, 14, color, 'center', 700);
     chipX += cw + 8;
   }
   const blurb = u.ability ? `${u.ability.name}: ${u.ability.desc}` : u.blurb;
@@ -179,7 +179,7 @@ function drawPreviewOrIntent(ctx, G, x, y, w) {
   panel(ctx, x, y, w, 140, '#2e1d12', '#a86a34');
   const p = G.preview;
   if (p) {
-    text(ctx, p.title, x + 14, y + 20, 15, COLORS.emberHot, 'left', 900);
+    text(ctx, p.title, x + 14, y + 20, 16, COLORS.emberHot, 'left', 700, true);
     if (p.hit !== null && p.hit !== undefined) {
       shadowText(ctx, `${p.hit}%`, x + 16, y + 66, 52, p.hit >= 70 ? '#5ee08a' : p.hit >= 45 ? '#ffd166' : '#ff8a8e', 'left', true);
       text(ctx, 'HIT CHANCE', x + 20, y + 100, 12, COLORS.dim, 'left', 900);
@@ -193,7 +193,7 @@ function drawPreviewOrIntent(ctx, G, x, y, w) {
     return;
   }
   // default: enemy intent list — the telegraphs, spelled out
-  text(ctx, 'ENEMY INTENT', x + 14, y + 20, 15, '#ff8a8e', 'left', 900);
+  text(ctx, 'ENEMY INTENT', x + 14, y + 20, 16, '#ff8a8e', 'left', 700, true);
   const enemies = G.units.filter(u => u.alive && u.side === 'enemy');
   if (!enemies.length) {
     text(ctx, 'No enemies remain.', x + 14, y + 52, 15, COLORS.parchment, 'left', 700);
@@ -222,7 +222,7 @@ function drawPreviewOrIntent(ctx, G, x, y, w) {
 
 function drawLegend(ctx, G, x, y, w) {
   panel(ctx, x, y, w, 92);
-  text(ctx, 'TERRAIN LEGEND', x + 14, y + 17, 12.5, COLORS.emberHot, 'left', 900);
+  text(ctx, 'TERRAIN LEGEND', x + 14, y + 17, 13.5, COLORS.emberHot, 'left', 700, true);
   const items = [
     ['#9a6a35', 'Crate: half cover −20%'],
     ['#7d7468', 'Wall: full cover −40%'],
@@ -244,7 +244,7 @@ function drawLegend(ctx, G, x, y, w) {
 export function drawBottomBar(ctx, G) {
   panel(ctx, 18, 662, 720, 46, 'rgba(28,18,12,0.95)');
   const msg = G.message || '';
-  text(ctx, msg, 34, 679, 16, '#fff3e0', 'left', 800);
+  text(ctx, msg, 34, 679, 16.5, '#fff3e0', 'left', 700);
   text(ctx, 'Click: select / move / attack · Hover: preview · Space: end turn',
     34, 698, 12.5, COLORS.dim, 'left', 600);
 }
@@ -266,8 +266,8 @@ export function drawTitle(ctx, G) {
   ctx.fillRect(0, 0, W, H);
   shadowText(ctx, 'ASHFALL', W / 2, 128, 92, '#ffb347', 'center', true);
   shadowText(ctx, 'COMMAND', W / 2, 208, 92, '#f3e2c2', 'center', true);
-  text(ctx, 'A turn-based tactics campaign in five missions', W / 2, 262, 21, '#ffe1b0', 'center', 800);
-  text(ctx, '4 heroes · 5 enemy types · cover, height, smoke and lava · telegraphed enemy intent',
+  text(ctx, 'A turn-based tactics campaign in eight missions', W / 2, 262, 21, '#ffe1b0', 'center', 800);
+  text(ctx, '4 heroes · 7 enemy types + boss · cover, height, smoke and lava · telegraphed enemy intent',
     W / 2, 292, 16, COLORS.parchment, 'center', 700);
   addButton(G, 'startCampaign', W / 2 - 170, 330, 340, 62, 'START CAMPAIGN', { primary: true, size: 24 });
   addButton(G, 'howTo', W / 2 - 170, 406, 340, 50, 'HOW TO PLAY', { size: 18 });
