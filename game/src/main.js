@@ -935,18 +935,14 @@ function stageShot(name) {
     G.hover = { x: 4, y: 4 };
     G.pathPreview = pathTo(G.reach, 4, 4);
     G.message = 'Every enemy move is telegraphed. Turn the terrain against them.';
+    // Real attack through the normal combat path: Sable shoots the Lancer,
+    // so the damage floater, HP loss and AP spend in the cover capture all
+    // come from doShot/applyDamage, never from staged text.
+    const sable = G.units.find(u => u.cls === 'ranger');
     const struck = G.units.find(u => u.cls === 'lancer');
-    if (struck) {
-      const c = tileCenter(struck.x, struck.y);
-      const k = tileCenter(kael.x, kael.y);
-      struck.flash = 1.4;
-      floater(c.px + 56, c.py - 66, '-11', '#ffe9a8', 46);
-      floater(c.px + 56, c.py - 106, 'CRITICAL!', '#ffd166', 28);
-      burst(c.px, c.py - 14, '#ffb347', 22, 175);
-      G.projectiles.push({ x0: k.px, y0: k.py - 16, x1: c.px, y1: c.py - 16, t: 0.18, dur: 9, arc: 14, color: '#7fe7ff', onHit: null });
-    }
     refreshIntents();
     updatePreview();
+    if (sable && struck && doShot(sable, struck)) spendAp(sable);
   } else if (name === 'ability') {
     setupMission(2);
     place('vanguard', 3, 3, 27);
