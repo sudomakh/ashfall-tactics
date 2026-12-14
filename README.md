@@ -8,6 +8,8 @@ A complete turn-based tactics campaign in the browser: **8 sequential missions**
 **4 hero classes** with signature abilities, **7 enemy types** including a boss,
 **8-upgrade draft pool**, on 10x8 grids with cover, high ground, smoke forest
 and lava. Pure canvas/JS — no libraries, no assets, no network; plays offline.
+One flat field-manual art direction throughout: ink, bone paper and ember,
+teal squad uniforms against rust cult uniforms, silhouettes carry the class.
 
 ![Cover — mid-battle with move/attack ranges and enemy intent](screenshots/1-cover.jpg)
 

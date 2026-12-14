@@ -14,50 +14,46 @@ export function addButton(G, id, x, y, w, h, label, opts = {}) {
   const active = !!opts.active;
   const ctx = G.ctx;
   ctx.save();
-  if (hover && !disabled) { ctx.shadowColor = 'rgba(255,179,71,0.55)'; ctx.shadowBlur = 14; }
-  roundRect(ctx, x, y, w, h, 9);
-  const grad = ctx.createLinearGradient(0, y, 0, y + h);
-  if (disabled) { grad.addColorStop(0, '#3a2f26'); grad.addColorStop(1, '#2c231c'); }
-  else if (active) { grad.addColorStop(0, '#ffb347'); grad.addColorStop(1, '#e07a1f'); }
-  else if (opts.primary) { grad.addColorStop(0, '#ff8a3d'); grad.addColorStop(1, '#d95d14'); }
-  else { grad.addColorStop(0, '#4a3423'); grad.addColorStop(1, '#352416'); }
-  ctx.fillStyle = grad;
+  if (hover && !disabled) { ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 3; }
+  roundRect(ctx, x, y, w, h, 4);
+  ctx.fillStyle = disabled ? '#2a251f' : active || opts.primary ? '#d95d26' : '#211d18';
   ctx.fill();
   ctx.restore();
-  roundRect(ctx, x, y, w, h, 9);
-  ctx.strokeStyle = active || hover && !disabled ? '#ffe1b0' : '#8a5a30';
+  roundRect(ctx, x, y, w, h, 4);
+  ctx.strokeStyle = active || hover && !disabled ? '#e8dcc3' : '#57503f';
   ctx.lineWidth = 2;
   ctx.stroke();
   text(ctx, label, x + w / 2, y + h / 2 + 1, (opts.size || 16) + 2,
-    disabled ? '#8a7a66' : active ? '#2a1608' : '#fff3e0', 'center', 700, true);
-  if (opts.sub) text(ctx, opts.sub, x + w / 2, y + h - 11, 11, disabled ? '#77685a' : 'rgba(255,243,224,0.85)', 'center', 700);
+    disabled ? '#6b6353' : active || opts.primary ? '#171512' : '#e8dcc3', 'center', 700, true);
+  if (opts.sub) text(ctx, opts.sub, x + w / 2, y + h - 11, 11, disabled ? '#6b6353' : active || opts.primary ? 'rgba(23,21,18,0.8)' : '#a89c84', 'center', 700);
 }
 
 export function drawTopBar(ctx, G) {
-  ctx.fillStyle = 'rgba(18,11,8,0.92)';
+  ctx.fillStyle = '#171512';
   ctx.fillRect(0, 0, W, 64);
   ctx.fillStyle = COLORS.ember;
-  ctx.fillRect(0, 64, W, 3);
-  shadowText(ctx, 'ASHFALL', 18, 22, 25, '#ffb347', 'left', true);
-  shadowText(ctx, 'COMMAND', 18, 47, 19, '#f3e2c2', 'left', true);
+  ctx.fillRect(0, 62, W, 3);
+  ctx.fillRect(0, 0, 6, 64);
+  shadowText(ctx, 'ASHFALL', 18, 21, 32, '#e8dcc3', 'left', true);
+  shadowText(ctx, 'COMMAND', 18, 48, 22, '#d95d26', 'left', true);
 
   // turn order chips: heroes first, then enemies, spent units dimmed
   const order = [...G.units].filter(u => u.alive)
     .sort((a, b) => (a.side === b.side ? a.id - b.id : a.side === 'player' ? -1 : 1));
-  text(ctx, G.phase === 'player' ? 'YOUR TURN' : 'ENEMY TURN', 196, 15, 15,
-    G.phase === 'player' ? '#7fe7ff' : '#ff8a8e', 'left', 900);
-  let cx = 196;
+  text(ctx, G.phase === 'player' ? 'YOUR TURN' : 'ENEMY TURN', 178, 14, 17,
+    G.phase === 'player' ? '#7fb5ad' : '#d98a7a', 'left', 900);
+  let cx = 178;
   for (const u of order.slice(0, 11)) {
     const spent = u.side === 'player' && G.phase === 'player' && u.ap <= 0;
     ctx.globalAlpha = spent ? 0.45 : 1;
-    ctx.fillStyle = u.dark;
+    ctx.fillStyle = u.side === 'player' ? '#1e4a46' : '#6e241c';
     ctx.beginPath(); ctx.arc(cx + 16, 42, 15, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = u.id === G.selectedId ? COLORS.gold : u.side === 'player' ? COLORS.ally : COLORS.enemy;
     ctx.lineWidth = u.id === G.selectedId ? 3.4 : 2;
     ctx.stroke();
-    drawIcon(ctx, u.icon, cx + 16, 42, 8, u.trim);
+    drawIcon(ctx, u.icon, cx + 16, 42, 8, '#e8dcc3');
     // mini hp arc
-    ctx.strokeStyle = u.hp / u.maxHp > 0.35 ? '#5ee08a' : '#ff5252';
+    ctx.strokeStyle = u.hp / u.maxHp > 0.35 ? '#7da05c' : '#c0533f';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(cx + 16, 42, 17.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(u.hp / u.maxHp, 0, 1));
@@ -68,13 +64,13 @@ export function drawTopBar(ctx, G) {
 
   // mission + campaign progress, right side
   const m = G.mission;
-  text(ctx, `MISSION ${m.id}/8 — ${m.name.toUpperCase()}`, W - 18, 17, 17, '#f3e2c2', 'right', 700, true);
+  text(ctx, `MISSION ${m.id}/8 — ${m.name.toUpperCase()}`, W - 18, 18, 22, '#e8dcc3', 'right', 700, true);
   text(ctx, `Round ${G.round}   ·   ${G.phase === 'player' ? 'Squad phase' : 'Enemy phase'}   ·   ${isMuted() ? 'Sound OFF (M)' : 'Sound on (M)'}`,
-    W - 18, 39, 13.5, COLORS.dim, 'right', 700);
+    W - 18, 41, 13.5, '#a89c84', 'right', 700);
   for (let i = 0; i < 8; i++) {
     const px = W - 18 - (7 - i) * 26;
     ctx.beginPath(); ctx.arc(px - 8, 55, 7, 0, Math.PI * 2);
-    ctx.fillStyle = i < G.missionIdx ? '#5ee08a' : i === G.missionIdx ? COLORS.gold : '#4a3a2c';
+    ctx.fillStyle = i < G.missionIdx ? '#7da05c' : i === G.missionIdx ? COLORS.ember : '#3a352b';
     ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1.6; ctx.stroke();
     text(ctx, String(i + 1), px - 8, 55.5, 10, '#1c120a', 'center', 900);
@@ -84,26 +80,26 @@ export function drawTopBar(ctx, G) {
 export function drawPanel(ctx, G) {
   const x = PANEL_X, w = PANEL_W;
   const m = G.mission;
-  // objective
-  panel(ctx, x, 76, w, 82);
-  text(ctx, 'OBJECTIVE', x + 14, 93, 14, COLORS.emberHot, 'left', 700, true);
-  text(ctx, m.place, x + w - 14, 93, 13, COLORS.dim, 'right', 700);
-  const lines = wrap(ctx, m.objective, w - 28, 16.5, 800);
-  lines.slice(0, 2).forEach((line, i) => text(ctx, line, x + 14, 116 + i * 21, 17, '#fff3e0', 'left', 700));
+  // objective: one huge readable order, not a paragraph
+  panel(ctx, x, 76, w, 90, '#211d18', '#57503f');
+  text(ctx, 'OBJECTIVE', x + 20, 95, 18, COLORS.emberHot, 'left', 700, true);
+  text(ctx, m.place, x + w - 16, 95, 13.5, COLORS.dim, 'right', 700);
+  const lines = wrap(ctx, m.objective, w - 44, 20, 800);
+  lines.slice(0, 2).forEach((line, i) => text(ctx, line, x + 20, 122 + i * 25, 20, '#e8dcc3', 'left', 800));
 
-  drawUnitCard(ctx, G, x, 166, w);
-  drawActions(ctx, G, x, 316, w);
-  drawPreviewOrIntent(ctx, G, x, 412, w);
-  drawLegend(ctx, G, x, 560, w);
+  drawUnitCard(ctx, G, x, 174, w);
+  drawActions(ctx, G, x, 334, w);
+  drawPreviewOrIntent(ctx, G, x, 428, w);
+  drawLegend(ctx, G, x, 578, w);
 
   // end turn, big and unmissable, under the panel
   addButton(G, 'endTurn', x, 662, w, 46,
     G.phase === 'player' ? 'END TURN  (Space)' : 'ENEMY PHASE…',
-    { primary: true, size: 20, disabled: G.phase !== 'player' || G.screen !== 'battle' });
+    { primary: true, size: 24, disabled: G.phase !== 'player' || G.screen !== 'battle' });
 }
 
 function drawUnitCard(ctx, G, x, y, w) {
-  panel(ctx, x, y, w, 142);
+  panel(ctx, x, y, w, 150);
   const sel = G.units.find(u => u.id === G.selectedId);
   const u = sel && sel.alive ? sel : G.hoverUnit;
   if (!u) {
@@ -113,78 +109,78 @@ function drawUnitCard(ctx, G, x, y, w) {
     return;
   }
   // portrait disc
-  ctx.fillStyle = u.dark;
-  ctx.beginPath(); ctx.arc(x + 46, y + 48, 32, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = u.color; ctx.lineWidth = 3.4; ctx.stroke();
-  drawIcon(ctx, u.icon, x + 46, y + 48, 17, u.trim);
+  ctx.fillStyle = u.side === 'player' ? '#1e4a46' : '#6e241c';
+  ctx.beginPath(); ctx.arc(x + 50, y + 52, 38, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = u.side === 'player' ? '#7fb5ad' : '#d98a7a'; ctx.lineWidth = 3; ctx.stroke();
+  drawIcon(ctx, u.icon, x + 50, y + 52, 21, '#e8dcc3');
   const name = u.side === 'player' ? `${u.name} — ${u.title}` : u.title;
-  text(ctx, name, x + 92, y + 26, 22, '#fff3e0', 'left', 700, true);
-  text(ctx, u.weapon + (u.armor ? ` · Armor ${u.armor}` : ''), x + 92, y + 49, 14, COLORS.dim, 'left', 700);
+  text(ctx, name, x + 104, y + 28, 28, '#e8dcc3', 'left', 700, true);
+  text(ctx, u.weapon + (u.armor ? ` · Armor ${u.armor}` : ''), x + 104, y + 55, 15.5, COLORS.dim, 'left', 700);
   // hp bar
-  const bw = w - 92 - 16;
+  const bw = w - 104 - 16;
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
-  roundRect(ctx, x + 92, y + 60, bw, 17, 5); ctx.fill();
+  roundRect(ctx, x + 104, y + 68, bw, 22, 7); ctx.fill();
   const frac = clamp(u.hp / u.maxHp, 0, 1);
-  ctx.fillStyle = frac > 0.5 ? '#5ee08a' : frac > 0.25 ? '#ffb347' : '#ff5252';
-  if (frac > 0) { roundRect(ctx, x + 92, y + 60, bw * frac, 17, 5); ctx.fill(); }
-  text(ctx, `HP ${Math.max(0, u.hp)} / ${u.maxHp}`, x + 92 + bw / 2, y + 69, 13.5, '#fff', 'center', 900);
+  ctx.fillStyle = frac > 0.25 ? '#7da05c' : '#c0533f';
+  if (frac > 0) { roundRect(ctx, x + 104, y + 68, bw * frac, 22, 7); ctx.fill(); }
+  text(ctx, `HP ${Math.max(0, u.hp)} / ${u.maxHp}`, x + 104 + bw / 2, y + 80, 16, '#fff', 'center', 900);
   // stat chips
   const chips = [
-    [`DMG ${u.dmg[0]}–${u.dmg[1]}`, '#ffb347'],
-    [`RNG ${u.range}`, '#ff8a8e'],
-    [`MOVE ${u.move}`, '#7fe7ff'],
+    [`DMG ${u.dmg[0]}–${u.dmg[1]}`, '#a89c84'],
+    [`RNG ${u.range}`, '#a89c84'],
+    [`MOVE ${u.move}`, '#a89c84'],
   ];
-  if (u.side === 'player') chips.push([`AP ${u.ap}/2`, COLORS.gold]);
+  if (u.side === 'player') chips.push([`AP ${u.ap}/2`, '#e07b39']);
   if (u.burn > 0) chips.push(['BURNING', '#ff7a2f']);
-  if (u.stunned > 0) chips.push(['STUNNED', '#ffd166']);
+  if (u.stunned > 0) chips.push(['STUNNED', '#d9a441']);
   let chipX = x + 16;
   for (const [label, color] of chips) {
-    ctx.font = '700 14px "Barlow","Segoe UI",sans-serif';
+    ctx.font = '800 16px "Barlow","Segoe UI",sans-serif';
     const cw = ctx.measureText(label).width + 18;
-    roundRect(ctx, chipX, y + 88, cw, 23, 7);
+    roundRect(ctx, chipX, y + 100, cw, 28, 3);
     ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fill();
     ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.stroke();
-    text(ctx, label, chipX + cw / 2, y + 100, 14, color, 'center', 700);
+    text(ctx, label, chipX + cw / 2, y + 115, 16, color, 'center', 800);
     chipX += cw + 8;
   }
   const blurb = u.ability ? `${u.ability.name}: ${u.ability.desc}` : u.blurb;
-  wrap(ctx, blurb, w - 32, 13.5, 600).slice(0, 1)
-    .forEach(line => text(ctx, line, x + 16, y + 128, 13.5, COLORS.dim, 'left', 600));
+  wrap(ctx, blurb, w - 32, 15, 700).slice(0, 1)
+    .forEach(line => text(ctx, line, x + 16, y + 140, 15, '#ffffff', 'left', 700));
 }
 
 function drawActions(ctx, G, x, y, w) {
   const sel = G.units.find(u => u.id === G.selectedId);
   const canAct = G.phase === 'player' && sel && sel.alive && sel.ap > 0;
   const bw = (w - 16) / 3;
-  addButton(G, 'modeMove', x, y, bw, 52, 'MOVE', {
-    size: 17, active: G.mode === 'move', disabled: !canAct, sub: 'click blue tile',
+  addButton(G, 'modeMove', x, y, bw, 62, 'MOVE', {
+    size: 21, active: G.mode === 'move', disabled: !canAct, sub: 'click blue tile',
   });
-  addButton(G, 'modeAttack', x + bw + 8, y, bw, 52, 'ATTACK', {
-    size: 17, active: G.mode === 'attack', disabled: !canAct, sub: sel ? sel.weapon : '',
+  addButton(G, 'modeAttack', x + bw + 8, y, bw, 62, 'ATTACK', {
+    size: 21, active: G.mode === 'attack', disabled: !canAct, sub: sel ? sel.weapon : '',
   });
   const ab = sel && sel.ability;
   const cd = ab && sel.cooldown > 0;
-  addButton(G, 'modeAbility', x + (bw + 8) * 2, y, bw, 52,
+  addButton(G, 'modeAbility', x + (bw + 8) * 2, y, bw, 62,
     ab ? ab.name.toUpperCase() : 'ABILITY', {
-      size: ab && ab.name.length > 12 ? 13.5 : 15.5,
+      size: ab && ab.name.length > 12 ? 16 : 19,
       active: G.mode === 'ability',
       disabled: !canAct || !ab || cd,
       sub: !ab ? '' : cd ? `ready in ${sel.cooldown} turn${sel.cooldown > 1 ? 's' : ''}` : `key ${ab.key} · 1 AP`,
     });
   text(ctx, 'Tab: next hero · 1-4: ability · Esc: cancel · M: mute',
-    x + w / 2, y + 70, 13, COLORS.dim, 'center', 600);
+    x + w / 2, y + 80, 13.5, '#cfc2ff', 'center', 700);
 }
 
 function drawPreviewOrIntent(ctx, G, x, y, w) {
-  panel(ctx, x, y, w, 140, '#2e1d12', '#a86a34');
+  panel(ctx, x, y, w, 140);
   const p = G.preview;
   if (p) {
     text(ctx, p.title, x + 14, y + 20, 16, COLORS.emberHot, 'left', 700, true);
     if (p.hit !== null && p.hit !== undefined) {
-      shadowText(ctx, `${p.hit}%`, x + 16, y + 66, 52, p.hit >= 70 ? '#5ee08a' : p.hit >= 45 ? '#ffd166' : '#ff8a8e', 'left', true);
+      shadowText(ctx, `${p.hit}%`, x + 16, y + 66, 52, p.hit >= 70 ? '#7da05c' : p.hit >= 45 ? '#d9a441' : '#d98a7a', 'left', true);
       text(ctx, 'HIT CHANCE', x + 20, y + 100, 12, COLORS.dim, 'left', 900);
       text(ctx, `Damage ${p.dmg}`, x + 150, y + 48, 20, '#fff3e0', 'left', 900);
-      if (p.lethal) text(ctx, 'LETHAL!', x + 150, y + 72, 17, '#ff5252', 'left', 900);
+      if (p.lethal) text(ctx, 'LETHAL!', x + 150, y + 72, 17, '#c0533f', 'left', 900);
     }
     const notes = p.notes || [];
     notes.slice(0, 3).forEach((note, i) =>
@@ -193,15 +189,14 @@ function drawPreviewOrIntent(ctx, G, x, y, w) {
     return;
   }
   // default: enemy intent list — the telegraphs, spelled out
-  text(ctx, 'ENEMY INTENT', x + 14, y + 20, 16, '#ff8a8e', 'left', 700, true);
+  text(ctx, 'ENEMY INTENT', x + 16, y + 21, 19, '#d98a7a', 'left', 700, true);
   const enemies = G.units.filter(u => u.alive && u.side === 'enemy');
   if (!enemies.length) {
     text(ctx, 'No enemies remain.', x + 14, y + 52, 15, COLORS.parchment, 'left', 700);
     return;
   }
   enemies.slice(0, 5).forEach((u, i) => {
-    const rowY = y + 44 + i * 17.5;
-    drawIcon(ctx, u.icon, x + 24, rowY, 7.5, u.color);
+    const rowY = y + 45 + i * 17;
     const intent = u.intent;
     let label = '—';
     if (intent) {
@@ -213,38 +208,37 @@ function drawPreviewOrIntent(ctx, G, x, y, w) {
       else if (intent.kind === 'stunned') label = 'STUNNED — skips turn';
       else label = 'holds position';
     }
-    text(ctx, `${u.title} (${u.hp} HP)`, x + 42, rowY, 14, '#fff3e0', 'left', 800);
-    text(ctx, label, x + 190, rowY, 14,
-      intent && (intent.kind === 'attack' || intent.kind === 'slam') ? '#ff8a8e' : COLORS.dim, 'left', 700);
+    text(ctx, `${u.title} (${u.hp} HP)`, x + 16, rowY, 15.5, '#e8dcc3', 'left', 800);
+    text(ctx, label, x + 205, rowY, 15.5,
+      intent && (intent.kind === 'attack' || intent.kind === 'slam') ? '#d98a7a' : COLORS.dim, 'left', 800);
   });
-  if (G.hoverInfo) text(ctx, G.hoverInfo, x + 14, y + 130, 12.5, '#7fe7ff', 'left', 700);
+  if (G.hoverInfo) text(ctx, G.hoverInfo, x + 16, y + 131, 12.5, '#7fb5ad', 'left', 700);
 }
 
 function drawLegend(ctx, G, x, y, w) {
-  panel(ctx, x, y, w, 92);
-  text(ctx, 'TERRAIN LEGEND', x + 14, y + 17, 13.5, COLORS.emberHot, 'left', 700, true);
+  // One quiet terrain strip; the board itself carries the shapes.
+  panel(ctx, x, y, w, 74);
+  text(ctx, 'TERRAIN', x + 16, y + 20, 15, COLORS.dim, 'left', 700, true);
   const items = [
-    ['#9a6a35', 'Crate: half cover −20%'],
-    ['#7d7468', 'Wall: full cover −40%'],
-    ['#a97c4c', 'High ground: +10%, +2 dmg'],
-    ['#256354', 'Smoke: −25%, slow'],
-    ['#ff7a2f', 'Lava vent: 3 dmg/turn'],
-    ['#5d554c', 'Ruin: blocks movement'],
+    ['#8d877b', 'WALL −40%'],
+    ['#d9a441', 'HIGH +DMG'],
+    ['#5d7a52', 'SMOKE −25%'],
+    ['#d95d26', 'LAVA 3'],
   ];
   items.forEach(([color, label], i) => {
-    const col = i % 2, row = Math.floor(i / 2);
-    const ix = x + 14 + col * (w / 2), iy = y + 40 + row * 20;
+    const ix = x + 16 + i * ((w - 32) / 4);
     ctx.fillStyle = color;
-    roundRect(ctx, ix, iy - 8, 17, 17, 4); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1.4; ctx.stroke();
-    text(ctx, label, ix + 24, iy + 1, 13.5, COLORS.parchment, 'left', 700);
+    ctx.fillRect(ix, y + 38, 14, 14);
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1.4;
+    ctx.strokeRect(ix, y + 38, 14, 14);
+    text(ctx, label, ix + 21, y + 46, 14.5, '#e8dcc3', 'left', 800);
   });
 }
 
 export function drawBottomBar(ctx, G) {
-  panel(ctx, 18, 662, 720, 46, 'rgba(28,18,12,0.95)');
+  panel(ctx, 18, 662, 720, 46);
   const msg = G.message || '';
-  text(ctx, msg, 34, 679, 16.5, '#fff3e0', 'left', 700);
+  text(ctx, msg, 34, 679, 16, '#e8dcc3', 'left', 800);
   text(ctx, 'Click: select / move / attack · Hover: preview · Space: end turn',
     34, 698, 12.5, COLORS.dim, 'left', 600);
 }
@@ -288,7 +282,7 @@ function drawHowTo(ctx, G) {
     ['Cover', 'Crates −20% to be hit, ruined walls −40%, smoke −25%. Melee ignores cover. High ground gives +10% hit and +2 damage.'],
     ['Abilities (keys 1-4)', 'Shield Bash stuns · Piercing Shot ignores cover/armor · Ember Grenade blasts a 3x3 and burns · Field Heal restores 12 HP.'],
     ['Enemy intent', 'Icons and red dashed lines show who each enemy will attack. Move that hero, stun the attacker, or kill it first.'],
-    ['Campaign', 'Win a mission, pick 1 of 3 upgrades, push on. Five missions end at THE WARDEN — spread out for its 3x3 slam!'],
+    ['Campaign', 'Win a mission, pick 1 of 3 upgrades, push on. Eight missions end at THE WARDEN — spread out for its 3x3 slam!'],
   ];
   let ly = y + 84;
   for (const [head, body] of lines) {
@@ -311,13 +305,13 @@ export function drawBrief(ctx, G) {
     text(ctx, line, W / 2, y + 148 + i * 25, 17.5, COLORS.parchment, 'center', 600));
   panel(ctx, x + 70, y + 238, w - 140, 58, 'rgba(0,0,0,0.35)', '#6b4a2f');
   wrap(ctx, 'Objective: ' + m.objective, w - 190, 16.5, 800).slice(0, 2).forEach((line, i) =>
-    text(ctx, line, W / 2, y + 258 + i * 22, 16.5, '#ffd166', 'center', 800));
+    text(ctx, line, W / 2, y + 258 + i * 22, 16.5, '#d9a441', 'center', 800));
   addButton(G, 'beginMission', W / 2 - 150, y + h - 76, 300, 56, 'BEGIN MISSION', { primary: true, size: 21 });
 }
 
 export function drawUpgrade(ctx, G) {
   dimScreen(ctx, 0.66);
-  shadowText(ctx, 'MISSION COMPLETE!', W / 2, 104, 52, '#5ee08a', 'center', true);
+  shadowText(ctx, 'MISSION COMPLETE!', W / 2, 104, 52, '#7da05c', 'center', true);
   text(ctx, `Choose ONE upgrade before Mission ${G.missionIdx + 2} — it applies to the whole squad, permanently.`,
     W / 2, 150, 18, '#ffe1b0', 'center', 800);
   const offers = G.upgradeOffers || [];
@@ -328,7 +322,7 @@ export function drawUpgrade(ctx, G) {
     const hover = G.mouse && G.mouse.x >= x && G.mouse.x <= x + cw && G.mouse.y >= y && G.mouse.y <= y + ch;
     ctx.save();
     if (hover) { ctx.shadowColor = 'rgba(255,209,102,0.6)'; ctx.shadowBlur = 26; }
-    panel(ctx, x, y, cw, ch, hover ? '#3a2716' : '#2a1c12', hover ? '#ffd166' : '#a86a34', 16);
+    panel(ctx, x, y, cw, ch, hover ? '#3a2716' : '#2a1c12', hover ? '#d9a441' : '#a86a34', 16);
     ctx.restore();
     ctx.fillStyle = '#1c120a';
     ctx.beginPath(); ctx.arc(x + cw / 2, y + 92, 52, 0, Math.PI * 2); ctx.fill();
@@ -365,15 +359,15 @@ export function drawEndScreen(ctx, G) {
     ctx.fillRect(0, 0, W, H);
   }
   shadowText(ctx, won ? 'ASHFALL IS FREE!' : 'SQUAD DOWN',
-    W / 2, 168, 64, won ? '#ffd166' : '#ff8a8e', 'center', true);
+    W / 2, 168, 64, won ? '#d9a441' : '#d98a7a', 'center', true);
   const lines = won
-    ? ['The Warden crumbles into cinders. Five missions, one squad,',
+    ? ['The Warden crumbles into cinders. Eight missions, one squad,',
        'and the ash finally begins to cool. Campaign complete!']
     : [`The squad falls in ${G.mission.name}.`,
        'Use cover, watch the intent lines, and try the mission again.'];
   lines.forEach((line, i) => text(ctx, line, W / 2, 232 + i * 28, 19, '#ffe1b0', 'center', 700));
   const stats = [
-    ['Missions cleared', `${G.stats.missionsWon} / 5`],
+    ['Missions cleared', `${G.stats.missionsWon} / 8`],
     ['Enemies defeated', String(G.stats.kills)],
     ['Rounds fought', String(G.stats.rounds)],
     ['Heroes standing', `${G.units.filter(u => u.alive && u.side === 'player').length} / 4`],
@@ -382,7 +376,7 @@ export function drawEndScreen(ctx, G) {
   panel(ctx, x, y, w, 168, 'rgba(28,18,12,0.92)', '#a86a34', 14);
   stats.forEach(([label, value], i) => {
     text(ctx, label, x + 36, y + 36 + i * 36, 17, COLORS.parchment, 'left', 700);
-    text(ctx, value, x + w - 36, y + 36 + i * 36, 19, '#ffd166', 'right', 900);
+    text(ctx, value, x + w - 36, y + 36 + i * 36, 19, '#d9a441', 'right', 900);
   });
   if (won) addButton(G, 'playAgain', W / 2 - 160, 516, 320, 58, 'PLAY AGAIN', { primary: true, size: 21 });
   else {

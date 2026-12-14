@@ -269,8 +269,8 @@ function applyDamage(target, damage, sourceLabel) {
   target.hp -= damage;
   target.flash = 0.35;
   const c = tileCenter(target.x, target.y);
-  floater(c.px, c.py - 52, `-${damage}`, target.side === 'player' ? '#ff8a8e' : '#ffd166', damage >= 10 ? 32 : 26);
-  burst(c.px, c.py - 12, target.side === 'player' ? '#ff8a8e' : '#ffb347', 12);
+  floater(c.px, c.py - 52, `-${damage}`, target.side === 'player' ? '#d98a7a' : '#d9a441', damage >= 10 ? 32 : 26);
+  burst(c.px, c.py - 12, target.side === 'player' ? '#d98a7a' : '#ffb347', 12);
   sfx.hit();
   if (target.boss && !G.enraged && target.hp > 0 && target.hp <= target.maxHp / 2) {
     G.enraged = true;
@@ -291,7 +291,7 @@ function killUnit(unit, sourceLabel) {
   const c = tileCenter(unit.x, unit.y);
   burst(c.px, c.py - 14, unit.color, 26, 170);
   floater(c.px, c.py - 66, unit.side === 'player' ? `${unit.name} DOWN!` : `${unit.title} DOWN!`,
-    unit.side === 'player' ? '#ff5252' : '#5ee08a', 24);
+    unit.side === 'player' ? '#c0533f' : '#7da05c', 24);
   sfx.death();
   if (unit.side === 'enemy') G.stats.kills++;
   G.message = `${unit.side === 'player' ? unit.name : unit.title} is down${sourceLabel ? ' — ' + sourceLabel : ''}.`;
@@ -361,11 +361,11 @@ function doShot(attacker, defender, opts = {}) {
       sfx.miss();
       return;
     }
-    if (result.crit) floater(b.px, b.py - 84, 'CRITICAL!', '#ffd166', 26);
+    if (result.crit) floater(b.px, b.py - 84, 'CRITICAL!', '#d9a441', 26);
     applyDamage(defender, result.damage);
     if (opts.stun && defender.alive) {
       defender.stunned = Math.max(defender.stunned, 1);
-      floater(b.px, b.py - 84, 'STUNNED!', '#ffd166', 24);
+      floater(b.px, b.py - 84, 'STUNNED!', '#d9a441', 24);
       sfx.stun();
     }
     G.shake = Math.max(G.shake, melee ? 4 : 2.5);
@@ -382,7 +382,7 @@ function doShot(attacker, defender, opts = {}) {
     G.projectiles.push({
       x0: a.px, y0: a.py - 16, x1: b.px, y1: b.py - 16,
       t: 0, dur: 0.34, arc: 14,
-      color: attacker.side === 'player' ? '#7fe7ff' : '#ff8a8e',
+      color: attacker.side === 'player' ? '#7fe7ff' : '#d98a7a',
       onHit: resolve,
     });
   }
@@ -400,7 +400,7 @@ function doGrenade(attacker, tx, ty) {
       sfx.boom();
       G.shake = Math.max(G.shake, 8);
       burst(b.px, b.py - 10, '#ff7a2f', 34, 220);
-      burst(b.px, b.py - 10, '#ffd166', 20, 150);
+      burst(b.px, b.py - 10, '#d9a441', 20, 150);
       const caught = G.units.filter(u => u.alive &&
         Math.abs(u.x - tx) <= 1 && Math.abs(u.y - ty) <= 1);
       for (const u of caught) {
@@ -417,8 +417,8 @@ function doHeal(medic, target) {
   const amount = Math.min(12, target.maxHp - target.hp);
   target.hp += amount;
   const c = tileCenter(target.x, target.y);
-  floater(c.px, c.py - 56, `+${amount} HP`, '#5ee08a', 27);
-  burst(c.px, c.py - 16, '#5ee08a', 16, 90);
+  floater(c.px, c.py - 56, `+${amount} HP`, '#7da05c', 27);
+  burst(c.px, c.py - 16, '#7da05c', 16, 90);
   sfx.heal();
   G.message = `Wren heals ${target.name} for ${amount} HP.`;
 }
@@ -430,7 +430,7 @@ function doSlam(warden, tx, ty) {
     sfx.boom();
     G.shake = Math.max(G.shake, 11);
     const c = tileCenter(tx, ty);
-    burst(c.px, c.py - 8, '#ff5252', 40, 240);
+    burst(c.px, c.py - 8, '#c0533f', 40, 240);
     burst(c.px, c.py - 8, '#ffb347', 26, 180);
     floater(c.px, c.py - 70, 'WARDEN SLAM!', '#ff3838', 30);
     const caught = heroes().filter(u => Math.abs(u.x - tx) <= 1 && Math.abs(u.y - ty) <= 1);
@@ -536,7 +536,7 @@ function enemyActivation(enemy) {
   if (enemy.stunned > 0) {
     enemy.stunned--;
     const c = tileCenter(enemy.x, enemy.y);
-    floater(c.px, c.py - 58, 'STUNNED — SKIPS', '#ffd166', 21);
+    floater(c.px, c.py - 58, 'STUNNED — SKIPS', '#d9a441', 21);
     G.message = `${enemy.title} is stunned and loses its turn.`;
     return;
   }
@@ -705,7 +705,7 @@ function handleTileClick(tile) {
             if (clicked.alive) {
               clicked.stunned = Math.max(clicked.stunned, 1);
               const c = tileCenter(clicked.x, clicked.y);
-              floater(c.px, c.py - 84, 'STUNNED!', '#ffd166', 24);
+              floater(c.px, c.py - 84, 'STUNNED!', '#d9a441', 24);
               sfx.stun();
             }
             refreshIntents();

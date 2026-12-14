@@ -12,26 +12,28 @@ export const OY = 76;          // board origin y
 export const PANEL_X = 756;    // right-hand command panel
 export const PANEL_W = W - PANEL_X - 16;
 
+// One restrained field-manual palette for board, units and UI alike:
+// ink, bone paper, ash, one ember accent, teal squad vs rust cult.
 export const COLORS = {
-  ink: '#14100d',
-  panel: '#241a14',
-  panel2: '#32231a',
-  panelEdge: '#6b4a2f',
-  parchment: '#f3e2c2',
-  dim: '#c9a87c',
-  ember: '#ff7a2f',
-  emberHot: '#ffb347',
-  gold: '#ffd166',
-  ally: '#3ec6e0',
-  allyDark: '#1668a0',
-  enemy: '#e5484d',
-  enemyDark: '#8c1d2f',
-  moveBlue: 'rgba(62,198,224,0.27)',
-  moveEdge: '#7fe7ff',
-  atkRed: 'rgba(229,72,77,0.36)',
-  atkEdge: '#ff8a8e',
-  healGreen: '#5ee08a',
-  purple: '#b388ff',
+  ink: '#171512',
+  panel: '#211d18',
+  panel2: '#2a251f',
+  panelEdge: '#57503f',
+  parchment: '#e8dcc3',
+  dim: '#a89c84',
+  ember: '#d95d26',
+  emberHot: '#e07b39',
+  gold: '#d9a441',
+  ally: '#2e6f6a',
+  allyDark: '#1e4a46',
+  enemy: '#a63a2e',
+  enemyDark: '#6e241c',
+  moveBlue: 'rgba(46,111,106,0.45)',
+  moveEdge: '#7fb5ad',
+  atkRed: 'rgba(166,58,46,0.42)',
+  atkEdge: '#d98a7a',
+  healGreen: '#7da05c',
+  purple: '#8a7a9e',
 };
 
 // Embedded OFL type (see game/fonts/): Barlow for UI/body, Barlow
@@ -95,16 +97,16 @@ export function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export function panel(ctx, x, y, w, h, fill = COLORS.panel, edge = COLORS.panelEdge, r = 10) {
+export function panel(ctx, x, y, w, h, fill = COLORS.panel, edge = COLORS.panelEdge, r = 4) {
+  // Flat printed-card look: one ink border, no gradient, no fake elevation.
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.45)';
-  ctx.shadowBlur = 10;
+  ctx.shadowBlur = 8;
   ctx.shadowOffsetY = 3;
   roundRect(ctx, x, y, w, h, r);
   ctx.fillStyle = fill;
   ctx.fill();
   ctx.restore();
-  roundRect(ctx, x, y, w, h, r);
   ctx.strokeStyle = edge;
   ctx.lineWidth = 2;
   ctx.stroke();

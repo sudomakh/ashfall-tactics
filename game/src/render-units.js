@@ -31,18 +31,20 @@ function drawUnit(ctx, G, u) {
   const lunge = u.lungeT > 0 ? Math.sin((1 - u.lungeT / 0.28) * Math.PI) * 14 : 0;
   const cx = px + u.lungeDx * lunge;
   const cy = py + bob + u.lungeDy * lunge;
-  const scale = u.boss ? 1.34 : u.cls === 'brute' ? 1.16 : 1;
+  const scale = u.boss ? 1.58 : u.cls === 'brute' ? 1.4 : 1.24;
   const spent = u.side === 'player' && G.phase === 'player' && u.ap <= 0;
 
-  // ground shadow + side ring
-  ctx.fillStyle = 'rgba(0,0,0,0.42)';
-  ctx.beginPath(); ctx.ellipse(px, py + 26, 24 * scale, 8, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = u.side === 'player' ? 'rgba(62,198,224,0.85)' : 'rgba(229,72,77,0.85)';
-  ctx.lineWidth = 2.6;
-  ctx.beginPath(); ctx.ellipse(px, py + 26, 24 * scale, 8, 0, 0, Math.PI * 2); ctx.stroke();
+  // flat ground shadow + one side-coloured ring
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath(); ctx.ellipse(px, py + 30, 31 * scale, 10, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = u.side === 'player' ? 'rgba(46,111,106,0.5)' : 'rgba(166,58,46,0.5)';
+  ctx.beginPath(); ctx.ellipse(px, py + 29, 30 * scale, 9.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = u.side === 'player' ? '#7fb5ad' : '#d98a7a';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(px, py + 29, 30 * scale, 9.5, 0, 0, Math.PI * 2); ctx.stroke();
 
   ctx.save();
-  ctx.translate(cx, cy);
+  ctx.translate(cx, cy - 4);
   ctx.scale(scale, scale);
   if (spent) ctx.globalAlpha = 0.62;
   drawBody(ctx, u, G.time);
@@ -54,15 +56,19 @@ function drawUnit(ctx, G, u) {
   }
   ctx.restore();
 
-  const plateY = Math.max(py - 50 * scale, 104);
+  const plateY = Math.max(py - 62 * scale, 108);
   drawPlate(ctx, G, u, px, plateY);
-  if (u.side === 'enemy' && G.phase === 'player') drawIntent(ctx, u, px, plateY - 27, G.time);
+  if (u.side === 'enemy' && G.phase === 'player') drawIntent(ctx, u, px, Math.max(plateY - 30, 82), G.time);
   if (u.burn > 0) drawStatus(ctx, px + 22, py - 26, 'flame', '#ff7a2f');
   if (u.stunned > 0) drawStatus(ctx, px - 22, py - 26, 'star', '#ffd166');
 }
 
 function drawBody(ctx, u, time) {
-  const c = u.color, d = u.dark, trim = u.trim;
+  // One uniform colour per side; silhouette + glyph carry the class.
+  const c = u.side === 'player' ? '#2e6f6a' : '#a63a2e';
+  const d = u.side === 'player' ? '#1e4a46' : '#6e241c';
+  const trim = '#e8dcc3';
+  const v = { ...u, color: c, dark: d, trim };
   const wide = u.cls === 'brute' || u.cls === 'warden' || u.cls === 'vanguard';
   const bw = wide ? 21 : 16;              // body half-width
   // legs / boots
@@ -103,13 +109,13 @@ function drawBody(ctx, u, time) {
     ctx.fillStyle = trim;
     ctx.beginPath(); ctx.arc(s * (bw + 1) - 2, -16, 2.6, 0, Math.PI * 2); ctx.fill();
   }
-  drawClassGear(ctx, u, bw, time);
+  drawClassGear(ctx, v, bw, time);
   // head
   const skin = u.side === 'player' ? '#f2c49b' : '#c9b8a6';
   ctx.fillStyle = skin;
   ctx.beginPath(); ctx.arc(0, -28, 11.5, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = 'rgba(15,10,8,0.75)'; ctx.lineWidth = 2; ctx.stroke();
-  drawHeadgear(ctx, u);
+  drawHeadgear(ctx, v);
   // eyes (determined squint toward facing)
   const face = u.side === 'player' ? 1 : -1;
   ctx.fillStyle = '#1c1410';
@@ -392,28 +398,30 @@ export function drawIcon(ctx, icon, x, y, s, color) {
 }
 
 function drawPlate(ctx, G, u, px, topY) {
-  const w = u.boss ? 92 : 62;
+  const w = u.boss ? 112 : 76;
   const x = px - w / 2, y = topY;
   // name
-  ctx.font = font(u.boss ? 15 : 13.5, 700, true);
+  ctx.font = font(u.boss ? 18 : 16, 700, true);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const label = u.side === 'player' ? u.name : u.title.toUpperCase();
-  ctx.fillStyle = 'rgba(0,0,0,0.72)';
-  const tw = ctx.measureText(label).width + 12;
+  ctx.fillStyle = 'rgba(23,21,18,0.92)';
+  const tw = ctx.measureText(label).width + 16;
   ctx.beginPath();
-  ctx.roundRect(px - tw / 2, y - 9, tw, 17, 5);
+  ctx.roundRect(px - tw / 2, y - 11, tw, 21, 7);
   ctx.fill();
-  ctx.fillStyle = u.side === 'player' ? '#bdf1ff' : '#ffc9c9';
+  ctx.strokeStyle = u.side === 'player' ? '#7fb5ad' : '#d98a7a';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.fillStyle = '#e8dcc3';
   ctx.fillText(label, px, y);
   // HP bar
-  const bw = w, bh = u.boss ? 11 : 8.5;
-  const by = y + 11;
+  const bw = w, bh = u.boss ? 14 : 11;
+  const by = y + 13;
   ctx.fillStyle = 'rgba(10,8,6,0.85)';
   ctx.beginPath(); ctx.roundRect(x - 1.5, by - 1.5, bw + 3, bh + 3, 4); ctx.fill();
   const frac = clamp(u.hp / u.maxHp, 0, 1);
-  ctx.fillStyle = frac > 0.5 ? (u.side === 'player' ? '#3ec6e0' : '#e5484d')
-    : frac > 0.25 ? '#ffb347' : '#ff3838';
+  ctx.fillStyle = frac > 0.25 ? (u.side === 'player' ? '#7fb5ad' : '#d98a7a') : '#d95d26';
   if (frac > 0) {
     ctx.beginPath(); ctx.roundRect(x, by, bw * frac, bh, 3); ctx.fill();
   }
@@ -436,24 +444,24 @@ function drawIntent(ctx, u, px, y, time) {
   const intent = u.intent;
   if (!intent) return;
   const bounce = Math.sin(time * 4 + u.id) * 2;
-  const colors = { attack: '#e5484d', slam: '#ff3838', move: '#ffb347', stunned: '#ffd166', wait: '#9a8a76' };
+  const colors = { attack: '#c0533f', slam: '#c0533f', move: '#d9a441', stunned: '#d9a441', wait: '#a89c84' };
   const col = colors[intent.kind] || '#ffb347';
-  ctx.fillStyle = 'rgba(16,10,8,0.88)';
-  ctx.beginPath(); ctx.roundRect(px - 31, y + bounce - 11, 62, 21, 7); ctx.fill();
-  ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(23,21,18,0.94)';
+  ctx.beginPath(); ctx.roundRect(px - 38, y + bounce - 13, 76, 25, 8); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
   // little pointer
-  ctx.fillStyle = 'rgba(16,10,8,0.88)';
+  ctx.fillStyle = 'rgba(23,21,18,0.94)';
   ctx.beginPath();
   ctx.moveTo(px - 6, y + bounce + 10); ctx.lineTo(px + 6, y + bounce + 10); ctx.lineTo(px, y + bounce + 17);
   ctx.closePath(); ctx.fill();
   const icon = intent.kind === 'attack' || intent.kind === 'slam' ? 'sword'
     : intent.kind === 'move' ? 'boot' : intent.kind === 'stunned' ? 'star' : 'shield';
-  drawIcon(ctx, icon, px - 20, y + bounce, 7, col);
-  ctx.font = font(12.5, 700, true);
+  drawIcon(ctx, icon, px - 25, y + bounce, 8.5, col);
+  ctx.font = font(15, 700, true);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fff';
-  ctx.fillText(intent.label, px - 10, y + bounce + 0.5);
+  ctx.fillText(intent.label, px - 13, y + bounce + 0.5);
 }
 
 function drawStatus(ctx, x, y, icon, color) {

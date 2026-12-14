@@ -22,7 +22,7 @@ export const HEROES = [
     weapon: 'Long rifle',
     ability: {
       id: 'pierce', name: 'Piercing Shot', key: '2', range: 7, cooldown: 2,
-      desc: 'Ignores cover and armor. +3 damage. Cannot miss into cover.',
+      desc: 'Ignores cover and armor. +3 damage.',
     },
     blurb: 'Long-range marksman. Cover means nothing to her.',
   },
