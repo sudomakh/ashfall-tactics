@@ -86,10 +86,14 @@ function setupMission(idx) {
   G.moveAnim = null;
   G.aoePreview = null;
   G.preview = null;
-  const first = G.units.find(u => u.side === 'player');
+  const first = idx === 0
+    ? G.units.find(u => u.cls === 'ranger')
+    : G.units.find(u => u.side === 'player');
   selectUnit(first ? first.id : null);
   refreshIntents();
-  G.message = `${G.mission.name}: ${G.mission.objective}`;
+  G.message = idx === 0
+    ? 'SABLE is ready: click the patrol grunt in range to shoot — red lines show who enemies will hit.'
+    : `${G.mission.name}: ${G.mission.objective}`;
 }
 
 function startCampaign() {
@@ -253,7 +257,7 @@ function burst(px, py, color, count = 14, speed = 130) {
 }
 
 function floater(px, py, text, color, size = 24) {
-  G.floaters.push({ x: px, y: py, text, color, size, life: 1.25, maxLife: 1.25 });
+  G.floaters.push({ x: px, y: py, text, color, size, life: 1.6, maxLife: 1.6 });
 }
 
 function enqueue(fn, after = 0.28) { G.queue.push({ fn, after }); }
@@ -267,10 +271,10 @@ function enqueueFront(fns) {
 function applyDamage(target, damage, sourceLabel) {
   if (!target.alive || damage <= 0) return;
   target.hp -= damage;
-  target.flash = 0.35;
+  target.flash = 0.55;
   const c = tileCenter(target.x, target.y);
-  floater(c.px, c.py - 52, `-${damage}`, target.side === 'player' ? '#d98a7a' : '#d9a441', damage >= 10 ? 32 : 26);
-  burst(c.px, c.py - 12, target.side === 'player' ? '#d98a7a' : '#ffb347', 12);
+  floater(c.px, c.py - 52, `-${damage}`, target.side === 'player' ? '#d98a7a' : '#d9a441', damage >= 10 ? 40 : 32);
+  burst(c.px, c.py - 12, target.side === 'player' ? '#d98a7a' : '#ffb347', 20, 165);
   sfx.hit();
   if (target.boss && !G.enraged && target.hp > 0 && target.hp <= target.maxHp / 2) {
     G.enraged = true;
@@ -368,7 +372,7 @@ function doShot(attacker, defender, opts = {}) {
       floater(b.px, b.py - 84, 'STUNNED!', '#d9a441', 24);
       sfx.stun();
     }
-    G.shake = Math.max(G.shake, melee ? 4 : 2.5);
+    G.shake = Math.max(G.shake, melee ? 5.5 : 3.5);
   };
   if (melee) {
     attacker.lungeT = 0.28;
@@ -639,7 +643,7 @@ function handleButton(b) {
   if (b.id === 'startCampaign') startCampaign();
   else if (b.id === 'howTo') G.showHowTo = true;
   else if (b.id === 'closeHowTo') G.showHowTo = false;
-  else if (b.id === 'beginMission') { G.screen = 'battle'; G.message = `${G.mission.name} — ${G.mission.objective}`; }
+  else if (b.id === 'beginMission') { G.screen = 'battle'; if (!(G.missionIdx === 0 && G.round === 1)) G.message = `${G.mission.name} — ${G.mission.objective}`; }
   else if (b.id === 'endTurn') { if (!busy()) endPlayerTurn(); }
   else if (b.id === 'modeMove') setMode('move');
   else if (b.id === 'modeAttack') setMode('attack');
@@ -930,7 +934,17 @@ function stageShot(name) {
     selectUnit(kael.id);
     G.hover = { x: 4, y: 4 };
     G.pathPreview = pathTo(G.reach, 4, 4);
-    G.message = 'Kael holds the lit beacon — every enemy move is telegraphed. Turn the terrain against them.';
+    G.message = 'Every enemy move is telegraphed. Turn the terrain against them.';
+    const struck = G.units.find(u => u.cls === 'lancer');
+    if (struck) {
+      const c = tileCenter(struck.x, struck.y);
+      const k = tileCenter(kael.x, kael.y);
+      struck.flash = 1.4;
+      floater(c.px + 56, c.py - 66, '-11', '#ffe9a8', 46);
+      floater(c.px + 56, c.py - 106, 'CRITICAL!', '#ffd166', 28);
+      burst(c.px, c.py - 14, '#ffb347', 22, 175);
+      G.projectiles.push({ x0: k.px, y0: k.py - 16, x1: c.px, y1: c.py - 16, t: 0.18, dur: 9, arc: 14, color: '#7fe7ff', onHit: null });
+    }
     refreshIntents();
     updatePreview();
   } else if (name === 'ability') {

@@ -60,7 +60,7 @@ export const sfx = {
   move() { tone(220, 0.09, 'triangle', 0.05, 180); },
   shoot() { noise(0.14, 0.18, 0, 2600); tone(900, 0.1, 'sawtooth', 0.06, 160); },
   melee() { noise(0.1, 0.14, 0, 900); tone(140, 0.12, 'square', 0.1, 60); },
-  hit() { tone(180, 0.14, 'square', 0.12, 70); noise(0.08, 0.1, 0, 700); },
+  hit() { tone(190, 0.18, 'square', 0.17, 62); noise(0.12, 0.16, 0, 850); tone(720, 0.07, 'triangle', 0.07, 240, 0.02); },
   miss() { tone(1200, 0.12, 'sine', 0.06, 500); },
   boom() { noise(0.45, 0.3, 0, 500); tone(70, 0.4, 'sine', 0.24, 34); },
   heal() { tone(523, 0.16, 'sine', 0.1); tone(659, 0.16, 'sine', 0.1, null, 0.1); tone(784, 0.24, 'sine', 0.1, null, 0.2); },

@@ -362,8 +362,8 @@ function drawIntentLines(ctx, G) {
     // Quiet by default; the line under the cursor (or aimed at the
     // selected hero) is the one that shouts.
     const hot = (G.hoverUnit && G.hoverUnit.id === u.id) || target.id === G.selectedId;
-    ctx.strokeStyle = hot ? 'rgba(217,93,38,0.95)' : 'rgba(192,83,63,0.38)';
-    ctx.lineWidth = hot ? 3.4 : 1.6;
+    ctx.strokeStyle = hot ? 'rgba(217,93,38,0.95)' : 'rgba(170,52,36,0.62)';
+    ctx.lineWidth = hot ? 3.6 : 2.2;
     ctx.setLineDash([7, 6]);
     ctx.beginPath();
     ctx.moveTo(a.px, a.py - 18);
@@ -372,7 +372,7 @@ function drawIntentLines(ctx, G) {
     ctx.setLineDash([]);
     // arrow head at the victim
     const ang = Math.atan2(b.py - a.py, b.px - a.px);
-    ctx.fillStyle = hot ? 'rgba(217,93,38,0.95)' : 'rgba(192,83,63,0.45)';
+    ctx.fillStyle = hot ? 'rgba(217,93,38,0.95)' : 'rgba(170,52,36,0.7)';
     ctx.beginPath();
     ctx.moveTo(b.px - Math.cos(ang) * 22, b.py - 18 - Math.sin(ang) * 22);
     ctx.lineTo(b.px - Math.cos(ang + 2.6) * 34, b.py - 18 - Math.sin(ang + 2.6) * 34);
