@@ -909,7 +909,7 @@ function stageShot(name) {
       h.armor += 1;
       if (h.range > 1) h.range += 1;
     }
-    place('vanguard', 3, 3, 26);
+    place('vanguard', 4, 3, 26);   // standing on the lit beacon
     place('ranger', 2, 5, 22);
     place('pyro', 3, 6, 19);
     place('medic', 1, 4, 24);
@@ -930,7 +930,7 @@ function stageShot(name) {
     selectUnit(kael.id);
     G.hover = { x: 4, y: 4 };
     G.pathPreview = pathTo(G.reach, 4, 4);
-    G.message = 'Mission 6/8 — Kael selected: blue = move, red wash = attack range. Red lines = enemy intent.';
+    G.message = 'Kael holds the lit beacon — every enemy move is telegraphed. Turn the terrain against them.';
     refreshIntents();
     updatePreview();
   } else if (name === 'ability') {

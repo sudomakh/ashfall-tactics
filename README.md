@@ -4,6 +4,8 @@
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/sudomakh/ashfall-tactics/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/sudomakh/ashfall-tactics/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 
+**See every enemy move coming, then turn the terrain against them.**
+
 A complete turn-based tactics campaign in the browser: **8 sequential missions**,
 **4 hero classes** with signature abilities, **7 enemy types** including a boss,
 **8-upgrade draft pool**, on 10x8 grids with cover, high ground, smoke forest

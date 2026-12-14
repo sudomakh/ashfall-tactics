@@ -125,26 +125,37 @@ function drawHighGround(ctx, px, py) {
 }
 
 function drawForest(ctx, px, py, x, y, time) {
-  // smoke forest: dark teal canopies with drifting smoke puffs
-  ctx.fillStyle = 'rgba(16,40,38,0.55)';
+  // Smoke, plainly: grey ash-cloud banks drifting over scorched ground.
+  // No green canopy (that read as a bush) and no teal (that matched the
+  // movement highlight).
+  ctx.fillStyle = 'rgba(38,36,40,0.5)';
   ctx.fillRect(px + 3, py + 3, TILE - 6, TILE - 6);
-  const trees = [[22, 30, 19], [48, 24, 16], [36, 50, 20], [56, 52, 14]];
-  for (const [tx, ty, r] of trees) {
-    ctx.fillStyle = '#3a2a1a';
-    ctx.fillRect(px + tx - 2.5, py + ty + r * 0.4, 5, 14);
-    const g = ctx.createRadialGradient(px + tx - 5, py + ty - 6, 3, px + tx, py + ty, r);
-    g.addColorStop(0, '#5d7a52');
-    g.addColorStop(0.65, '#465f3e');
-    g.addColorStop(1, '#33452d');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(px + tx, py + ty, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(190,255,230,0.35)';
-    ctx.beginPath(); ctx.arc(px + tx - 6, py + ty - 7, r * 0.32, 0, Math.PI * 2); ctx.fill();
+  // charred stumps under the cloud
+  ctx.fillStyle = '#241d18';
+  for (const [sx, sy] of [[18, 52], [52, 58], [36, 64]]) {
+    ctx.fillRect(px + sx - 2.5, py + sy, 5, 9);
+    ctx.beginPath();
+    ctx.moveTo(px + sx - 2.5, py + sy); ctx.lineTo(px + sx + 1, py + sy - 6); ctx.lineTo(px + sx + 2.5, py + sy);
+    ctx.closePath(); ctx.fill();
   }
-  const drift = Math.sin(time * 0.9 + tileHash(x, y, 55) * 6) * 4;
-  ctx.fillStyle = 'rgba(220,225,235,0.20)';
-  ctx.beginPath(); ctx.ellipse(px + 36 + drift, py + 20, 24, 9, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(px + 30 - drift, py + 58, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+  const drift = Math.sin(time * 0.8 + tileHash(x, y, 55) * 6) * 4;
+  const puffs = [
+    [24, 34, 17, 'rgba(154,163,173,0.85)'],
+    [46, 27, 15, 'rgba(176,184,193,0.9)'],
+    [36, 45, 19, 'rgba(138,147,158,0.88)'],
+    [56, 44, 12, 'rgba(190,197,205,0.85)'],
+    [18, 50, 11, 'rgba(120,129,140,0.85)'],
+  ];
+  for (const [cx, cy, r, fill] of puffs) {
+    ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.arc(px + cx + drift, py + cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(px + cx + r * 0.55 + drift, py + cy + r * 0.28, r * 0.68, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(px + cx - r * 0.55 + drift, py + cy + r * 0.3, r * 0.62, 0, Math.PI * 2); ctx.fill();
+  }
+  // pale tops so the bank reads as lit vapour, not stone
+  ctx.fillStyle = 'rgba(238,241,244,0.5)';
+  ctx.beginPath(); ctx.ellipse(px + 40 + drift, py + 24, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(px + 28 + drift, py + 40, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
 }
 
 function drawLava(ctx, px, py, x, y, time) {
@@ -165,20 +176,58 @@ function drawLava(ctx, px, py, x, y, time) {
 }
 
 function drawBeacon(ctx, px, py, time) {
+  // The objective must win the first glance: a tall warm-gold brazier
+  // tower with a breathing flame, on every board palette.
   const pulse = 0.5 + Math.sin(time * 3.2) * 0.5;
-  ctx.fillStyle = `rgba(179,136,255,${0.16 + pulse * 0.14})`;
-  ctx.fillRect(px + 3, py + 3, TILE - 6, TILE - 6);
-  ctx.strokeStyle = '#b388ff'; ctx.lineWidth = 2.6;
-  ctx.beginPath(); ctx.ellipse(px + 36, py + 54, 22 + pulse * 4, 9 + pulse * 2, 0, 0, Math.PI * 2); ctx.stroke();
-  const g = ctx.createLinearGradient(0, py + 4, 0, py + 56);
-  g.addColorStop(0, 'rgba(220,195,255,0)');
-  g.addColorStop(1, 'rgba(179,136,255,0.75)');
-  ctx.fillStyle = g;
-  ctx.fillRect(px + 31, py + 4, 10, 52);
-  ctx.fillStyle = '#e9dcff';
-  ctx.beginPath(); ctx.arc(px + 36, py + 14 + Math.sin(time * 2.4) * 3, 6.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#7c4dff';
-  ctx.beginPath(); ctx.arc(px + 36, py + 14 + Math.sin(time * 2.4) * 3, 3.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = `rgba(217,164,65,${0.2 + pulse * 0.16})`;
+  ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+  ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 3;
+  ctx.strokeRect(px + 3.5, py + 3.5, TILE - 7, TILE - 7);
+  ctx.strokeStyle = `rgba(255,209,102,${0.55 + pulse * 0.4})`; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.ellipse(px + 36, py + 58, 24 + pulse * 5, 9 + pulse * 2.5, 0, 0, Math.PI * 2); ctx.stroke();
+  // stone plinth + tapered pillar
+  ctx.fillStyle = '#3a352b';
+  ctx.beginPath();
+  ctx.moveTo(px + 16, py + 64); ctx.lineTo(px + 56, py + 64);
+  ctx.lineTo(px + 50, py + 52); ctx.lineTo(px + 22, py + 52);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#171512'; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.fillStyle = '#57503f';
+  ctx.beginPath();
+  ctx.moveTo(px + 29, py + 52); ctx.lineTo(px + 43, py + 52);
+  ctx.lineTo(px + 40, py + 26); ctx.lineTo(px + 32, py + 26);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // brazier bowl
+  ctx.fillStyle = '#2b211a';
+  ctx.beginPath();
+  ctx.moveTo(px + 22, py + 20); ctx.lineTo(px + 50, py + 20);
+  ctx.quadraticCurveTo(px + 48, py + 30, px + 36, py + 30);
+  ctx.quadraticCurveTo(px + 24, py + 30, px + 22, py + 20);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 2.4; ctx.stroke();
+  // flame, breathing
+  const fh = 17 + pulse * 6;
+  ctx.fillStyle = '#d95d26';
+  ctx.beginPath();
+  ctx.moveTo(px + 36, py + 20 - fh);
+  ctx.quadraticCurveTo(px + 47, py + 12, px + 43, py + 20);
+  ctx.quadraticCurveTo(px + 36, py + 24, px + 29, py + 20);
+  ctx.quadraticCurveTo(px + 25, py + 12, px + 36, py + 20 - fh);
+  ctx.fill();
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath();
+  ctx.moveTo(px + 36, py + 16 - fh * 0.55);
+  ctx.quadraticCurveTo(px + 42, py + 14, px + 40, py + 20);
+  ctx.quadraticCurveTo(px + 36, py + 23, px + 32, py + 20);
+  ctx.quadraticCurveTo(px + 30, py + 14, px + 36, py + 16 - fh * 0.55);
+  ctx.fill();
+  // rising embers
+  ctx.fillStyle = 'rgba(255,209,102,0.9)';
+  for (let i = 0; i < 3; i++) {
+    const ex = px + 30 + ((time * 14 + i * 23) % 13);
+    const ey = py + 12 - ((time * 22 + i * 17) % 20);
+    ctx.beginPath(); ctx.arc(ex, ey, 1.7, 0, Math.PI * 2); ctx.fill();
+  }
 }
 
 export function drawBoard(ctx, G) {
@@ -204,7 +253,6 @@ export function drawBoard(ctx, G) {
       if (code === '^') drawHighGround(ctx, px, py);
       if (code === 'f') drawForest(ctx, px, py, x, y, time);
       if (code === '~') drawLava(ctx, px, py, x, y, time);
-      if (code === 'o') drawBeacon(ctx, px, py, time);
     }
   }
   drawHighlights(ctx, G);
@@ -213,6 +261,7 @@ export function drawBoard(ctx, G) {
     for (let x = 0; x < COLS; x++) {
       const code = terrainCode(mission, x, y);
       const px = OX + x * TILE, py = OY + y * TILE;
+      if (code === 'o') drawBeacon(ctx, px, py, time);
       if (code === 'c') drawCrate(ctx, px, py);
       if (code === 'C') drawWall(ctx, px, py, true);
       if (code === '#') drawWall(ctx, px, py, false);
@@ -310,8 +359,11 @@ function drawIntentLines(ctx, G) {
     const target = G.units.find(t => t.id === u.intent.targetId);
     if (!target || !target.alive) continue;
     const a = tileCenter(u.x, u.y), b = tileCenter(target.x, target.y);
-    ctx.strokeStyle = 'rgba(192,83,63,0.75)';
-    ctx.lineWidth = 2.4;
+    // Quiet by default; the line under the cursor (or aimed at the
+    // selected hero) is the one that shouts.
+    const hot = (G.hoverUnit && G.hoverUnit.id === u.id) || target.id === G.selectedId;
+    ctx.strokeStyle = hot ? 'rgba(217,93,38,0.95)' : 'rgba(192,83,63,0.38)';
+    ctx.lineWidth = hot ? 3.4 : 1.6;
     ctx.setLineDash([7, 6]);
     ctx.beginPath();
     ctx.moveTo(a.px, a.py - 18);
@@ -320,7 +372,7 @@ function drawIntentLines(ctx, G) {
     ctx.setLineDash([]);
     // arrow head at the victim
     const ang = Math.atan2(b.py - a.py, b.px - a.px);
-    ctx.fillStyle = 'rgba(192,83,63,0.9)';
+    ctx.fillStyle = hot ? 'rgba(217,93,38,0.95)' : 'rgba(192,83,63,0.45)';
     ctx.beginPath();
     ctx.moveTo(b.px - Math.cos(ang) * 22, b.py - 18 - Math.sin(ang) * 22);
     ctx.lineTo(b.px - Math.cos(ang + 2.6) * 34, b.py - 18 - Math.sin(ang + 2.6) * 34);

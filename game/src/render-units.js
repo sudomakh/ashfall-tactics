@@ -43,9 +43,12 @@ function drawUnit(ctx, G, u) {
   ctx.lineWidth = 3;
   ctx.beginPath(); ctx.ellipse(px, py + 29, 30 * scale, 9.5, 0, 0, Math.PI * 2); ctx.stroke();
 
+  // Cheap silhouette language: hunters lean small, snipers/hexers stand
+  // tall and narrow, lancers stretch, heavies stay broad.
+  const stretch = { stinger: [0.92, 1.02], sniper: [0.9, 1.14], hexer: [0.94, 1.12], lancer: [0.96, 1.1] }[u.cls] || [1, 1];
   ctx.save();
   ctx.translate(cx, cy - 4);
-  ctx.scale(scale, scale);
+  ctx.scale(scale * stretch[0], scale * stretch[1]);
   if (spent) ctx.globalAlpha = 0.62;
   drawBody(ctx, u, G.time);
   if (u.flash > 0) {
@@ -58,7 +61,7 @@ function drawUnit(ctx, G, u) {
 
   const plateY = Math.max(py - 62 * scale, 108);
   drawPlate(ctx, G, u, px, plateY);
-  if (u.side === 'enemy' && G.phase === 'player') drawIntent(ctx, u, px, Math.max(plateY - 30, 82), G.time);
+  if (u.side === 'enemy' && G.phase === 'player') drawIntent(ctx, G, u, px, Math.max(plateY - 30, 82));
   if (u.burn > 0) drawStatus(ctx, px + 22, py - 26, 'flame', '#ff7a2f');
   if (u.stunned > 0) drawStatus(ctx, px - 22, py - 26, 'star', '#ffd166');
 }
@@ -175,6 +178,24 @@ function drawHeadgear(ctx, u) {
     ctx.beginPath(); ctx.arc(0, -29, 13.2, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
     ctx.fillStyle = '#ff5252';
     ctx.beginPath(); ctx.arc(-4, -27, 2.6, 0, Math.PI * 2); ctx.fill();
+  } else if (u.cls === 'hexer') {
+    ctx.fillStyle = d;                               // tall pointed hex hat
+    ctx.beginPath();
+    ctx.moveTo(-13, -34); ctx.lineTo(2, -58); ctx.lineTo(13, -34);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(15,10,8,0.8)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#d9a441';
+    ctx.fillRect(-13, -36, 26, 4);
+    ctx.beginPath(); ctx.arc(2, -58, 3.4, 0, Math.PI * 2); ctx.fill();
+  } else if (u.cls === 'lancer') {
+    ctx.fillStyle = d;                               // crested helm, front-to-back fin
+    ctx.beginPath(); ctx.arc(0, -30, 12.4, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-13, -31, 26, 4);
+    ctx.fillStyle = '#d95d26';
+    ctx.beginPath();
+    ctx.moveTo(-3, -41); ctx.quadraticCurveTo(4, -52, 14, -44);
+    ctx.quadraticCurveTo(4, -43, -3, -38);
+    ctx.closePath(); ctx.fill();
   } else if (u.cls === 'brute' || u.cls === 'warden') {
     ctx.strokeStyle = '#e8dcc4'; ctx.lineWidth = 4.4; // horns
     ctx.lineCap = 'round';
@@ -272,6 +293,24 @@ function drawClassGear(ctx, u, bw, time) {
         ctx.stroke();
       }
     }
+  } else if (u.cls === 'hexer') {
+    // curse staff, taller than the hexer, ember orb on top
+    ctx.strokeStyle = '#2b211a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-bw - 8, 18); ctx.lineTo(-bw - 13, -40); ctx.stroke();
+    ctx.fillStyle = '#d95d26';
+    ctx.beginPath(); ctx.arc(-bw - 13, -44, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffe9b0';
+    ctx.beginPath(); ctx.arc(-bw - 13, -44, 2.8, 0, Math.PI * 2); ctx.fill();
+  } else if (u.cls === 'lancer') {
+    // long ash lance reaching past the next tile — range 2 made visible
+    ctx.strokeStyle = '#e8dcc3'; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-14, 8); ctx.lineTo(34, -22); ctx.stroke();
+    ctx.fillStyle = '#d95d26';
+    ctx.beginPath();
+    ctx.moveTo(34, -22); ctx.lineTo(24, -21); ctx.lineTo(29, -14);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#2b211a';
+    ctx.beginPath(); ctx.arc(6, -4, 4.4, 0, Math.PI * 2); ctx.fill();
   } else if (u.cls === 'brute' || u.cls === 'warden') {
     // cinder maul / throne slam hammer
     ctx.save();
@@ -440,28 +479,34 @@ function drawPlate(ctx, G, u, px, topY) {
   }
 }
 
-function drawIntent(ctx, u, px, y, time) {
+function drawIntent(ctx, G, u, px, y) {
   const intent = u.intent;
   if (!intent) return;
-  const bounce = Math.sin(time * 4 + u.id) * 2;
+  // Icon-only telegraph: the panel spells out who gets hit, so repeating
+  // "ATTACK" over every enemy only crowded the board. The word returns
+  // while that enemy is hovered.
+  const hovered = G.hoverUnit && G.hoverUnit.id === u.id;
+  const bounce = Math.sin(G.time * 4 + u.id) * 1.6;
   const colors = { attack: '#c0533f', slam: '#c0533f', move: '#d9a441', stunned: '#d9a441', wait: '#a89c84' };
   const col = colors[intent.kind] || '#ffb347';
-  ctx.fillStyle = 'rgba(23,21,18,0.94)';
-  ctx.beginPath(); ctx.roundRect(px - 38, y + bounce - 13, 76, 25, 8); ctx.fill();
-  ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
-  // little pointer
-  ctx.fillStyle = 'rgba(23,21,18,0.94)';
-  ctx.beginPath();
-  ctx.moveTo(px - 6, y + bounce + 10); ctx.lineTo(px + 6, y + bounce + 10); ctx.lineTo(px, y + bounce + 17);
-  ctx.closePath(); ctx.fill();
   const icon = intent.kind === 'attack' || intent.kind === 'slam' ? 'sword'
     : intent.kind === 'move' ? 'boot' : intent.kind === 'stunned' ? 'star' : 'shield';
-  drawIcon(ctx, icon, px - 25, y + bounce, 8.5, col);
-  ctx.font = font(15, 700, true);
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#fff';
-  ctx.fillText(intent.label, px - 13, y + bounce + 0.5);
+  if (hovered) {
+    ctx.fillStyle = 'rgba(23,21,18,0.95)';
+    ctx.beginPath(); ctx.roundRect(px - 42, y + bounce - 13, 84, 25, 8); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+    drawIcon(ctx, icon, px - 28, y + bounce, 8.5, col);
+    ctx.font = font(15, 700, true);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(intent.label, px - 16, y + bounce + 0.5);
+    return;
+  }
+  ctx.fillStyle = 'rgba(23,21,18,0.92)';
+  ctx.beginPath(); ctx.arc(px, y + bounce, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.stroke();
+  drawIcon(ctx, icon, px, y + bounce, 7.5, col);
 }
 
 function drawStatus(ctx, x, y, icon, color) {

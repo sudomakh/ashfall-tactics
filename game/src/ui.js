@@ -195,8 +195,11 @@ function drawPreviewOrIntent(ctx, G, x, y, w) {
     text(ctx, 'No enemies remain.', x + 14, y + 52, 15, COLORS.parchment, 'left', 700);
     return;
   }
-  enemies.slice(0, 5).forEach((u, i) => {
-    const rowY = y + 45 + i * 17;
+  // Every living enemy gets a row — the panel must never hide an attacker.
+  // Rows tighten only when a full six-enemy guard is on the board.
+  const rowGap = enemies.length > 5 ? 15.5 : 17;
+  enemies.forEach((u, i) => {
+    const rowY = y + 42 + i * rowGap;
     const intent = u.intent;
     let label = '—';
     if (intent) {
@@ -212,7 +215,7 @@ function drawPreviewOrIntent(ctx, G, x, y, w) {
     text(ctx, label, x + 205, rowY, 15.5,
       intent && (intent.kind === 'attack' || intent.kind === 'slam') ? '#d98a7a' : COLORS.dim, 'left', 800);
   });
-  if (G.hoverInfo) text(ctx, G.hoverInfo, x + 16, y + 131, 12.5, '#7fb5ad', 'left', 700);
+  if (G.hoverInfo && enemies.length <= 5) text(ctx, G.hoverInfo, x + 16, y + 131, 12.5, '#7fb5ad', 'left', 700);
 }
 
 function drawLegend(ctx, G, x, y, w) {
@@ -222,7 +225,7 @@ function drawLegend(ctx, G, x, y, w) {
   const items = [
     ['#8d877b', 'WALL −40%'],
     ['#d9a441', 'HIGH +DMG'],
-    ['#5d7a52', 'SMOKE −25%'],
+    ['#9aa3ad', 'SMOKE −25%'],
     ['#d95d26', 'LAVA 3'],
   ];
   items.forEach(([color, label], i) => {
@@ -281,7 +284,7 @@ function drawHowTo(ctx, G) {
     ['Attacking', 'Click ATTACK (or an enemy in the red wash). The panel shows hit chance and damage BEFORE you commit — cover, height and range all count.'],
     ['Cover', 'Crates −20% to be hit, ruined walls −40%, smoke −25%. Melee ignores cover. High ground gives +10% hit and +2 damage.'],
     ['Abilities (keys 1-4)', 'Shield Bash stuns · Piercing Shot ignores cover/armor · Ember Grenade blasts a 3x3 and burns · Field Heal restores 12 HP.'],
-    ['Enemy intent', 'Icons and red dashed lines show who each enemy will attack. Move that hero, stun the attacker, or kill it first.'],
+    ['Enemy intent', 'An icon over each enemy and the ENEMY INTENT panel show exactly who will be attacked — every attacker, no exceptions. Move that hero, stun the attacker, or kill it first.'],
     ['Campaign', 'Win a mission, pick 1 of 3 upgrades, push on. Eight missions end at THE WARDEN — spread out for its 3x3 slam!'],
   ];
   let ly = y + 84;
