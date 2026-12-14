@@ -1,6 +1,6 @@
 // ASHFALL COMMAND — game state, turn flow, input and the render loop.
-// A five-mission turn-based tactics campaign: 4 heroes with signature
-// abilities vs 5 enemy types (incl. the Warden boss), on grids with cover,
+// An eight-mission turn-based tactics campaign: 4 heroes with signature
+// abilities vs 7 enemy types (incl. the Warden boss), on grids with cover,
 // high ground, smoke forest and lava. Enemy intent is telegraphed, every
 // shot shows a hit/damage preview before it is confirmed, and upgrades
 // between missions permanently strengthen the squad.
@@ -93,7 +93,7 @@ function setupMission(idx) {
 }
 
 function startCampaign() {
-  G.mods = { hp: 0, dmg: 0, move: 0, armor: 0, swift: 0 };
+  G.mods = { hp: 0, dmg: 0, move: 0, armor: 0, swift: 0, range: 0, ap: 0 };
   G.stats = { missionsWon: 0, kills: 0, rounds: 0 };
   G.rng = makeRng(seed);
   setupMission(0);
@@ -334,6 +334,8 @@ function applyUpgrade(up) {
   else if (up.id === 'armor') G.mods.armor += 1;
   else if (up.id === 'heal') G.mods.hp += 4;
   else if (up.id === 'swift') G.mods.swift += 1;
+  else if (up.id === 'range') G.mods.range += 1;
+  else if (up.id === 'vigor') G.mods.ap += 1;
   sfx.upgrade();
   setupMission(G.missionIdx + 1);
   G.screen = 'brief';
@@ -575,7 +577,7 @@ function startPlayerTurn() {
   G.stats.rounds++;
   G.phase = 'player';
   for (const h of heroes()) {
-    h.ap = 2;
+    h.ap = 2 + (G.mods.ap || 0);
     if (h.cooldown > 0) h.cooldown--;
   }
   tickStatus(heroes());
@@ -899,30 +901,36 @@ function place(cls, x, y, hp) {
 
 function stageShot(name) {
   if (name === 'cover') {
-    setupMission(1);
-    place('vanguard', 3, 3, 24);
-    place('ranger', 2, 5, 20);
-    place('pyro', 3, 6, 17);
-    place('medic', 1, 4, 22);
-    place('sniper', 9, 1, 14);
-    G.units.filter(u => u.cls === 'grunt').forEach((u, i) => {
-      if (i === 0) { u.x = 6; u.y = 2; u.hp = 11; }
-      else { u.x = 8; u.y = 6; u.hp = 16; }
-      u.px = u.x; u.py = u.y;
-    });
-    G.units.filter(u => u.cls === 'stinger').forEach((u, i) => {
-      if (i === 0) { u.x = 6; u.y = 5; u.hp = 13; }
-      else { u.x = 8; u.y = 3; u.hp = 9; }
+    setupMission(5);
+    G.mods = { hp: 6, dmg: 2, move: 0, armor: 1, swift: 0, range: 1, ap: 0 };
+    for (const h of heroes()) {
+      h.maxHp += 6; h.hp = h.maxHp - 4;
+      h.dmg = [h.dmg[0] + 2, h.dmg[1] + 2];
+      h.armor += 1;
+      if (h.range > 1) h.range += 1;
+    }
+    place('vanguard', 3, 3, 26);
+    place('ranger', 2, 5, 22);
+    place('pyro', 3, 6, 19);
+    place('medic', 1, 4, 24);
+    place('sniper', 9, 0, 14);
+    place('lancer', 6, 4, 15);
+    place('stinger', 6, 1, 9);
+    place('grunt', 8, 6, 11);
+    G.units.filter(u => u.cls === 'hexer').forEach((u, i) => {
+      if (i === 0) { u.x = 7; u.y = 2; u.hp = 15; }
+      else { u.x = 8; u.y = 5; u.hp = 12; }
       u.px = u.x; u.py = u.y;
     });
     G.round = 3;
     G.stats.rounds = 2;
+    G.stats.missionsWon = 5;
     G.screen = 'battle';
     const kael = G.units.find(u => u.cls === 'vanguard');
     selectUnit(kael.id);
     G.hover = { x: 4, y: 4 };
     G.pathPreview = pathTo(G.reach, 4, 4);
-    G.message = 'Kael selected — blue = move, red wash = attack range. Red lines = enemy intent.';
+    G.message = 'Mission 6/8 — Kael selected: blue = move, red wash = attack range. Red lines = enemy intent.';
     refreshIntents();
     updatePreview();
   } else if (name === 'ability') {
@@ -956,12 +964,12 @@ function stageShot(name) {
     place('medic', 2, 4, 22);
     G.mods = { hp: 6, dmg: 0, move: 0, armor: 0, swift: 0 };
     G.stats.missionsWon = 1;
-    G.upgradeOffers = [UPGRADES[1], UPGRADES[2], UPGRADES[3]];
+    G.upgradeOffers = [UPGRADES[6], UPGRADES[7], UPGRADES[1]];
     G.screen = 'upgrade';
     refreshIntents();
   } else if (name === 'boss') {
-    setupMission(4);
-    G.mods = { hp: 6, dmg: 2, move: 1, armor: 1, swift: 0 };
+    setupMission(7);
+    G.mods = { hp: 6, dmg: 2, move: 1, armor: 1, swift: 0, range: 1, ap: 1 };
     // re-apply upgraded stats to heroes for honest numbers
     for (const h of heroes()) {
       h.maxHp += 6; h.hp = h.maxHp - 5;
@@ -981,7 +989,7 @@ function stageShot(name) {
       u.px = u.x; u.py = u.y;
     });
     G.round = 4;
-    G.stats.missionsWon = 4;
+    G.stats.missionsWon = 7;
     G.screen = 'battle';
     const sable = G.units.find(u => u.cls === 'ranger');
     selectUnit(sable.id);

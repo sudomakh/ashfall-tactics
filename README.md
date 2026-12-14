@@ -4,10 +4,10 @@
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/sudomakh/ashfall-tactics/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/sudomakh/ashfall-tactics/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 
-A complete turn-based tactics campaign in the browser: **5 sequential missions**,
-**4 hero classes** with signature abilities, **5 enemy types** including a boss,
-on 10x8 grids with cover, high ground, smoke forest and lava. Pure canvas/JS —
-no libraries, no assets, no network; plays offline.
+A complete turn-based tactics campaign in the browser: **8 sequential missions**,
+**4 hero classes** with signature abilities, **7 enemy types** including a boss,
+**8-upgrade draft pool**, on 10x8 grids with cover, high ground, smoke forest
+and lava. Pure canvas/JS — no libraries, no assets, no network; plays offline.
 
 ![Cover — mid-battle with move/attack ranges and enemy intent](screenshots/1-cover.jpg)
 
@@ -17,10 +17,14 @@ no libraries, no assets, no network; plays offline.
 2. **Smoke over Kestrel Yard** — a rooftop sniper and stingers in the smoke.
 3. **The Lava Causeway** — lava vents and an armored Brute on the bridge.
 4. **Beacon of the Hollow** — hold the central beacon, or rout its guard.
-5. **The Warden of Ashfall** — boss fight: 3x3 slam, enrage below half HP.
+5. **The Sunken Causeway** — teal flood bridge; lancers strike from 2 tiles.
+6. **Gardens of the Hex** — violet hex gardens, second beacon, hexer guard.
+7. **The Twin Gates** — two armored Brutes, lancer flankers, lava moat.
+8. **The Warden of Ashfall** — boss fight: 3x3 slam, enrage below half HP.
 
-Between missions you pick **1 of 3 upgrades** (6 in the pool: squad HP, damage,
-movement, armor, field hospital, faster cooldowns) that permanently apply.
+Between missions you pick **1 of 3 upgrades** (8 in the pool: squad HP, damage,
+movement, armor, field hospital, faster cooldowns, +1 weapon range, +1 AP)
+that permanently apply.
 
 ## Your squad (2 AP each: move / attack / ability, any order)
 
@@ -32,9 +36,10 @@ movement, armor, field hospital, faster cooldowns) that permanently apply.
 ## Enemies (intent telegraphed with icons + red target lines)
 
 Grunt (rifleman who seeks cover), Stinger (fast melee hunter), Sniper
-(range 7), Brute (36 HP, armor 3), and **THE WARDEN** (72 HP boss, 3x3 slam,
-enrages at half health). Enemy AI moves to cover/high ground, keeps sniper
-distance, avoids lava, finishes wounded heroes and prioritises the medic.
+(range 7), Brute (36 HP, armor 3), Lancer (fast, strikes from 2 tiles),
+Hexer (fragile range-5 curse-slinger), and **THE WARDEN** (72 HP boss, 3x3
+slam, enrages at half health). Enemy AI moves to cover/high ground, keeps
+sniper distance, avoids lava, finishes wounded heroes and prioritises the medic.
 
 ## Tactics systems, all real
 

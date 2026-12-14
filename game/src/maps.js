@@ -1,4 +1,4 @@
-// ASHFALL COMMAND — terrain definitions and the five campaign missions.
+// ASHFALL COMMAND — terrain definitions and the eight campaign missions.
 // Terrain codes in the ASCII maps:
 //   .  ash plain          c  crate / rubble   (half cover)
 //   C  ruined wall        (full cover)        ^  high ground (+hit, +damage)
@@ -111,6 +111,76 @@ export const MISSIONS = [
   },
   {
     id: 5,
+    name: 'The Sunken Causeway',
+    place: 'Drowned Toll Bridge',
+    objective: 'Cross the bridge — defeat every enemy. Lancers strike from two tiles away.',
+    brief: 'The toll bridge sank into teal floodwater and the cult holds the far bank. Lancers outreach your blades, hexers curse from the toll towers — use the smoke and keep moving.',
+    palette: { groundA: '#2e5a5e', groundB: '#264c50', accent: '#37d0c4', sky: '#0d2428' },
+    map: [
+      '.f..##..^^',
+      '...c....c.',
+      '.C..ff....',
+      '....cc..f.',
+      '..f....C..',
+      '....##....',
+      '.c..ff..c.',
+      '^^......f.',
+    ],
+    squad: [[0, 2], [0, 3], [0, 4], [0, 5]],
+    enemies: [
+      ['lancer', 7, 2], ['lancer', 8, 5], ['hexer', 9, 1],
+      ['grunt', 7, 6], ['stinger', 6, 4], ['grunt', 9, 6],
+    ],
+  },
+  {
+    id: 6,
+    name: 'Gardens of the Hex',
+    place: 'Violet Hex Gardens',
+    objective: 'Light the garden beacon, or rout its hexer guard.',
+    brief: 'Violet smoke curls through the hex gardens where the cult brews its curses. Two hexers guard the beacon — pierce their cover, burn the hedges, take the centre.',
+    palette: { groundA: '#4a3560', groundB: '#3e2c50', accent: '#c86bff', sky: '#1a1028' },
+    map: [
+      '.f..c...f.',
+      '...##..C..',
+      '.C..ff....',
+      '....oo..^^',
+      '^^..oo....',
+      '....ff..C.',
+      '..C..##...',
+      '.f...c..f.',
+    ],
+    squad: [[0, 2], [0, 3], [0, 4], [0, 5]],
+    enemies: [
+      ['hexer', 8, 2], ['hexer', 9, 5], ['lancer', 7, 4],
+      ['stinger', 6, 1], ['grunt', 8, 6], ['sniper', 9, 0],
+    ],
+    beacon: true,
+  },
+  {
+    id: 7,
+    name: 'The Twin Gates',
+    place: 'Gatehouse of Embers',
+    objective: 'Break the gatehouse — defeat both Brutes and their escort.',
+    brief: 'Two armored Brutes hold the twin gates below the Warden\'s throne, lancers at their flanks and lava in the moat. This is the last door. Spend every upgrade you earned.',
+    palette: { groundA: '#6e3a24', groundB: '#5e301e', accent: '#ffb347', sky: '#2a1408' },
+    map: [
+      '..C..~~.C.',
+      '.^^.....^^',
+      '....##....',
+      '.c......c.',
+      '.f..cc..f.',
+      '....##....',
+      '..~~..~~..',
+      '.C......C.',
+    ],
+    squad: [[0, 3], [0, 4], [1, 3], [1, 4]],
+    enemies: [
+      ['brute', 8, 2], ['brute', 8, 5], ['lancer', 7, 3],
+      ['lancer', 7, 4], ['hexer', 9, 0], ['sniper', 9, 7],
+    ],
+  },
+  {
+    id: 8,
     name: 'The Warden of Ashfall',
     place: 'Throne of Cinders',
     objective: 'Destroy THE WARDEN. Its slam scorches a 3x3 area — spread out!',

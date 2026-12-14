@@ -1,4 +1,4 @@
-// ASHFALL COMMAND — unit classes: 4 player heroes, 5 enemy types.
+// ASHFALL COMMAND — unit classes: 4 player heroes, 7 enemy types.
 // Every class has a distinct silhouette, colour, weapon and one signature
 // ability (plus the shared basic attack). Stats are tuned so a mission
 // lasts roughly 4-7 rounds.
@@ -71,6 +71,16 @@ export const ENEMIES = {
     dmg: [7, 11], armor: 3, color: '#c98a3d', dark: '#6e4514', trim: '#ffe8c9',
     weapon: 'Cinder maul', blurb: 'Armored wall of muscle. Burn and pierce it.',
   },
+  lancer: {
+    cls: 'lancer', name: 'Lancer', icon: 'sword', hp: 18, move: 5, range: 2,
+    dmg: [6, 9], armor: 1, color: '#37d0c4', dark: '#14665e', trim: '#d9fffa',
+    weapon: 'Ash lance', blurb: 'Fast reach fighter. Strikes from two tiles, beyond your blades.',
+  },
+  hexer: {
+    cls: 'hexer', name: 'Hexer', icon: 'star', hp: 15, move: 3, range: 5,
+    dmg: [7, 10], armor: 0, color: '#c86bff', dark: '#5e2480', trim: '#f3e2ff',
+    weapon: 'Hex bolts', blurb: 'Violet curse-slinger. Fragile, but its bolts hit like a truck.',
+  },
   warden: {
     cls: 'warden', name: 'THE WARDEN', icon: 'crown', hp: 72, move: 3, range: 2,
     dmg: [8, 12], armor: 2, color: '#ff3838', dark: '#5c0d12', trim: '#ffd166',
@@ -92,7 +102,7 @@ export function makeUnit(def, side, x, y, mods = {}) {
     maxHp: def.hp + hpBonus,
     hp: def.hp + hpBonus,
     move: def.move + (side === 'player' ? (mods.move || 0) : 0),
-    range: def.range,
+    range: def.range + (side === 'player' && def.range > 1 ? (mods.range || 0) : 0),
     dmg: [def.dmg[0] + (side === 'player' ? (mods.dmg || 0) : 0),
           def.dmg[1] + (side === 'player' ? (mods.dmg || 0) : 0)],
     armor: def.armor + (side === 'player' ? (mods.armor || 0) : 0),
@@ -100,7 +110,7 @@ export function makeUnit(def, side, x, y, mods = {}) {
     weapon: def.weapon, blurb: def.blurb,
     ability: def.ability || null,
     boss: !!def.boss,
-    ap: 2, alive: true,
+    ap: 2 + (side === 'player' ? (mods.ap || 0) : 0), alive: true,
     cooldown: 0, stunned: 0, burn: 0,
     flash: 0, shakeT: 0, lungeT: 0, lungeDx: 0, lungeDy: 0,
     intent: null,               // enemy telegraph {kind, tx, ty, targetId}
@@ -115,4 +125,6 @@ export const UPGRADES = [
   { id: 'armor', icon: 'shield', name: 'Cinderweave Armor', desc: '+1 armor for the whole squad (less damage taken).' },
   { id: 'heal', icon: 'cross', name: 'Field Hospital', desc: 'Fully heal the squad and +4 max HP.' },
   { id: 'swift', icon: 'bolt', name: 'Adrenal Surge', desc: 'Abilities cool down 1 turn faster (min 0).' },
+  { id: 'range', icon: 'scope', name: 'Longshot Optics', desc: '+1 weapon range for every ranged hero, every turn.' },
+  { id: 'vigor', icon: 'star', name: 'Second Wind', desc: '+1 action point for every hero, every turn.' },
 ];

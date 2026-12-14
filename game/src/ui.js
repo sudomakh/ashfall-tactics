@@ -68,11 +68,11 @@ export function drawTopBar(ctx, G) {
 
   // mission + campaign progress, right side
   const m = G.mission;
-  text(ctx, `MISSION ${m.id}/5 — ${m.name.toUpperCase()}`, W - 18, 17, 16.5, '#f3e2c2', 'right', 900);
+  text(ctx, `MISSION ${m.id}/8 — ${m.name.toUpperCase()}`, W - 18, 17, 16.5, '#f3e2c2', 'right', 900);
   text(ctx, `Round ${G.round}   ·   ${G.phase === 'player' ? 'Squad phase' : 'Enemy phase'}   ·   ${isMuted() ? 'Sound OFF (M)' : 'Sound on (M)'}`,
     W - 18, 39, 13.5, COLORS.dim, 'right', 700);
-  for (let i = 0; i < 5; i++) {
-    const px = W - 18 - (4 - i) * 26;
+  for (let i = 0; i < 8; i++) {
+    const px = W - 18 - (7 - i) * 26;
     ctx.beginPath(); ctx.arc(px - 8, 55, 7, 0, Math.PI * 2);
     ctx.fillStyle = i < G.missionIdx ? '#5ee08a' : i === G.missionIdx ? COLORS.gold : '#4a3a2c';
     ctx.fill();
@@ -305,7 +305,7 @@ export function drawBrief(ctx, G) {
   const m = G.mission;
   const x = W / 2 - 360, y = 150, w = 720, h = 400;
   panel(ctx, x, y, w, h, '#2a1c12', '#a86a34', 14);
-  text(ctx, `MISSION ${m.id} OF 5 · ${m.place.toUpperCase()}`, W / 2, y + 44, 15, COLORS.emberHot, 'center', 900);
+  text(ctx, `MISSION ${m.id} OF 8 · ${m.place.toUpperCase()}`, W / 2, y + 44, 15, COLORS.emberHot, 'center', 900);
   shadowText(ctx, m.name.toUpperCase(), W / 2, y + 92, 42, '#f3e2c2', 'center', true);
   wrap(ctx, m.brief, w - 110, 17.5, 600).forEach((line, i) =>
     text(ctx, line, W / 2, y + 148 + i * 25, 17.5, COLORS.parchment, 'center', 600));
@@ -348,6 +348,8 @@ export function drawUpgrade(ctx, G) {
   if (mods.move) owned.push(`+${mods.move} MOVE`);
   if (mods.armor) owned.push(`+${mods.armor} ARMOR`);
   if (mods.swift) owned.push('fast cooldowns');
+  if (mods.range) owned.push(`+${mods.range} RANGE`);
+  if (mods.ap) owned.push(`+${mods.ap} AP`);
   text(ctx, owned.length ? 'Squad upgrades so far: ' + owned.join(' · ') : 'No upgrades yet — this is your first.',
     W / 2, 572, 16, COLORS.dim, 'center', 700);
 }
